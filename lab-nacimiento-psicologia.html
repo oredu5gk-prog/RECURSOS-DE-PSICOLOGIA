@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del nacimiento de la psicología</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Concepto: mesa de fichas. Cada pestaña es una actividad con fichas que se voltean, ordenan o clasifican. Verde y dorado como únicos colores institucionales. */
+:root{
+  --bg:#F3F6F3; --surface:#FFFFFF; --ink:#14281D; --muted:#44594D; --line:#CFDCD2;
+  --green:#0E6B3F; --green-deep:#0A4D2E; --on-green:#FFFFFF;
+  --gold:#C79A2A; --gold-soft:#F5E9C4; --on-gold:#3A2B05;
+  --ok-bg:#DDF3E5; --ok-ink:#0F5A32; --bad-bg:#FBE1E1; --bad-ink:#8E1F1F;
+  --btn-bg:#0E6B3F; --btn-fg:#FFFFFF; --focus:#9A7410;
+  --font-d:"Outfit","Segoe UI",system-ui,sans-serif; --font-b:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --focus:#E3BC52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --focus:#E3BC52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font-b)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--green-deep)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.top{background:var(--green-deep);color:var(--on-green);border-bottom:5px solid var(--gold)}
+.top .wrap{padding-block:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font:700 clamp(24px,4.5vw,34px)/1.15 var(--font-d);margin:0}
+.top p{margin:4px 0 0;opacity:.92;font-size:15.5px}
+.prog{background:rgba(0,0,0,.25);border:1px solid var(--gold);border-radius:10px;padding:8px 16px;text-align:center}
+.prog b{display:block;font:700 20px/1.2 var(--font-d);color:var(--gold)}
+.prog span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+.tab{flex:0 0 auto;font:600 15.5px/1.2 var(--font-b);padding:12px 16px;border:0;background:transparent;color:var(--muted);border-radius:10px;cursor:pointer;white-space:nowrap}
+.tab:hover{background:var(--bg);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--green);color:var(--on-green);box-shadow:inset 0 -3px 0 var(--gold)}
+.tab.done::after{content:" ✓"}
+main{padding-block:28px 56px}
+.panel[hidden]{display:none}
+h2{font:700 clamp(22px,3.6vw,28px)/1.2 var(--font-d);margin:0 0 6px;color:var(--green)}
+.lead{color:var(--muted);max-width:68ch;margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.btn{font:600 15.5px/1 var(--font-b);border:0;border-radius:9px;padding:12px 18px;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg)}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.res{margin-top:14px;padding:12px 14px;border-radius:9px;font-size:15.5px;display:none}
+.res.ok{display:block;background:var(--ok-bg);color:var(--ok-ink)}
+.res.bad{display:block;background:var(--bad-bg);color:var(--bad-ink)}
+.res.info{display:block;background:var(--gold-soft);color:var(--on-gold)}
+.hint{color:var(--muted);font-size:14.5px}
+
+/* fichas que se voltean */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:0 0 24px}
+.flip{perspective:900px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;min-height:200px;display:block;width:100%}
+.flip .in{position:relative;width:100%;height:200px;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;border:2px solid var(--line)}
+.front{background:var(--surface)}
+.back{background:var(--green-deep);color:#FFFFFF;transform:rotateY(180deg);border-color:var(--green-deep)}
+.face .greek{font:600 44px/1.1 var(--font-b);color:var(--green)}
+.face .big{font:700 26px/1.2 var(--font-d)}
+.face small{color:var(--muted);font-size:14px}
+.back small{color:#D8E8DD}
+.back .big{color:#FFFFFF}
+
+/* fichas ordenables */
+.tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.fi{text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--gold);border-radius:12px;padding:12px 14px;cursor:pointer;min-width:0}
+.fi:hover{border-color:var(--green);border-left-color:var(--gold)}
+.fi b{display:block;font:600 16px/1.3 var(--font-d)}
+.fi span{font-size:15px;color:var(--muted)}
+.fi.ok{background:var(--ok-bg);border-color:var(--ok-ink)}
+.fi.bad{background:var(--bad-bg);border-color:var(--bad-ink)}
+.slots{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.slot{display:flex;gap:12px;align-items:center;min-height:62px;border:2px dashed var(--line);border-radius:12px;padding:8px 12px}
+.slot .n{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2B2100;font:700 17px/36px var(--font-d);text-align:center}
+.slot .fi{flex:1;border-left-width:2px}
+.slot .e{color:var(--muted);font-size:15px}
+.why{display:block;margin-top:4px;font-size:14.5px;color:var(--ok-ink)}
+
+/* clasificar */
+.cl{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.item p{margin:0 0 10px;font-weight:500}
+.item .opts{display:flex;gap:10px;flex-wrap:wrap}
+.item.ok{border-color:var(--ok-ink);background:var(--ok-bg)}
+.item.bad{border-color:var(--bad-ink)}
+.item .fb{margin:10px 0 0;font-size:15px}
+.opt{font:600 15px/1.2 var(--font-b);padding:10px 14px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.pick-ok{background:var(--ok-bg);border-color:var(--ok-ink);color:var(--ok-ink)}
+.opt.pick-bad{background:var(--bad-bg);border-color:var(--bad-ink);color:var(--bad-ink)}
+.opt:disabled{cursor:default}
+.score{font:600 16px/1.3 var(--font-d);color:var(--green)}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.mini p{margin:0 0 10px;font-weight:600}
+.mini .opts{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-height:70px;resize:vertical}
+textarea:focus{border-color:var(--green);outline:none}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.foot{padding:18px 0 40px;color:var(--muted);font-size:14.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div>
+    <h1>El nacimiento de la psicología</h1>
+    <p>Laboratorio de fichas · Módulo 1 · Tema 1.1</p>
+  </div>
+  <div class="prog"><b id="pg">0 / 6</b><span>Fichas completas</span></div>
+</div></header>
+
+<nav class="tabs" aria-label="Actividades"><div class="wrap" role="tablist" id="tl"></div></nav>
+
+<main class="wrap">
+
+<!-- 1 ETIMOLOGIA -->
+<section class="panel" id="p0" role="tabpanel">
+  <h2>Ficha 1 · Las palabras de origen</h2>
+  <p class="lead">Toca cada ficha para voltearla. Después contesta las tres preguntas.</p>
+  <div class="flips">
+    <button type="button" class="flip" aria-label="Ficha psyché, toca para voltear"><span class="in"><span class="face front"><span class="greek">ψυχή</span><span class="big">psyché</span><small>Toca para voltear</small></span><span class="face back"><span class="big">alma, mente</span><small>Palabra griega</small></span></span></button>
+    <button type="button" class="flip" aria-label="Ficha logos, toca para voltear"><span class="in"><span class="face front"><span class="greek">λόγος</span><span class="big">logos</span><small>Toca para voltear</small></span><span class="face back"><span class="big">estudio, tratado</span><small>Palabra griega</small></span></span></button>
+    <button type="button" class="flip" aria-label="Ficha psicología, toca para voltear"><span class="in"><span class="face front"><span class="big">Psicología</span><small>Toca para voltear</small></span><span class="face back"><span class="big">estudio del alma o de la mente</span><small>Definición etimológica</small></span></span></button>
+  </div>
+  <div id="q0"></div>
+  <p class="res" id="r0"></p>
+</section>
+
+<!-- 2 LINEA DE TIEMPO -->
+<section class="panel" id="p1" role="tabpanel" hidden>
+  <h2>Ficha 2 · La línea del tiempo</h2>
+  <p class="lead">Toca las fichas en orden, de la más antigua a la más reciente. Si te equivocas, toca una ficha colocada para devolverla.</p>
+  <div class="slots" id="slots"></div>
+  <p class="hint" style="margin:10px 0 0">Fichas disponibles</p>
+  <div class="tray" id="tray"></div>
+  <div class="row"><button class="btn" id="chk1" type="button" disabled>Comprobar orden</button><button class="btn ghost" id="rs1" type="button">Reiniciar</button></div>
+  <p class="res" id="r1"></p>
+</section>
+
+<!-- 3 FILOSOFIA O CIENCIA -->
+<section class="panel" id="p2" role="tabpanel" hidden>
+  <h2>Ficha 3 · ¿Reflexión filosófica o método científico?</h2>
+  <p class="lead">Lee cada ficha y decide a qué forma de conocer corresponde.</p>
+  <div class="cl" id="cl"></div>
+  <p class="score" id="sc2" style="margin-top:14px"></p>
+</section>
+
+<!-- 4 ORGANIZADOR -->
+<section class="panel" id="p3" role="tabpanel" hidden>
+  <h2>Ficha 4 · De la reflexión filosófica a la psicología científica</h2>
+  <p class="lead">Ordena los cinco pasos del organizador. Después escribe con tus palabras qué cambió en cada uno.</p>
+  <div class="slots" id="slots3"></div>
+  <p class="hint" style="margin:10px 0 0">Fichas disponibles</p>
+  <div class="tray" id="tray3"></div>
+  <div class="row"><button class="btn" id="chk3" type="button" disabled>Comprobar orden</button><button class="btn ghost" id="rs3" type="button">Reiniciar</button></div>
+  <p class="res" id="r3"></p>
+  <div id="write3" hidden>
+    <h2 style="margin-top:24px;font-size:22px">Escribe qué cambió en cada paso</h2>
+    <div id="fields3"></div>
+    <div class="row"><button class="btn" id="cp3" type="button">Copiar mi organizador</button></div>
+    <p class="hint" id="cm3" style="margin:8px 0 0"></p>
+  </div>
+</section>
+<section class="panel" id="p4" role="tabpanel" hidden><h2>Ficha 5 · Lectura · Leipzig, 1879</h2><p class="lead">Lee la historia y toca las frases que muestran por qué la psicología empezó a ser una ciencia. Cuidado: hay frases que suenan importantes pero no lo son.</p><div id="lx4"></div><p class="score" id="lxs4" style="margin-top:12px"></p></section>
+<section class="panel" id="p5" role="tabpanel" hidden><h2>Ficha 6 · Caso · Asistente en el laboratorio</h2><p class="lead">Eres asistente de Wundt. Tu misión: averiguar si las personas reaccionan más rápido a un sonido o a una luz. Cada decisión cambia la historia.</p><div id="lx5"></div><p class="score" id="lxs5" style="margin-top:12px"></p></section>
+
+<p class="foot wrap" style="padding-left:0">Tus respuestas no se guardan ni se envían: viven solo en esta pantalla.</p>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const done=[false,false,false,false];
+const NAMES=["1 · Palabras", "2 · Línea del tiempo", "3 · Filosofía o ciencia", "4 · Organizador", "5 · Lectura", "6 · Caso"];
+
+/* pestañas */
+const tl=$("#tl");
+NAMES.forEach((n,i)=>{const b=document.createElement("button");b.className="tab";b.role="tab";b.id="t"+i;b.textContent=n;b.onclick=()=>show(i);tl.appendChild(b)});
+function show(i){NAMES.forEach((_,k)=>{$("#p"+k).hidden=k!==i;$("#t"+k).setAttribute("aria-selected",k===i?"true":"false")});window.scrollTo({top:0})}
+function mark(i){done[i]=true;$("#t"+i).classList.add("done");$("#pg").textContent=done.filter(Boolean).length+" / "+NAMES.length}
+
+/* ficha 1 */
+document.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("on"));
+const Q0=[
+ {q:"La palabra griega psyché significa…",o:["alma, mente","estudio","conducta","cerebro"],w:"Psyché se traduce como alma o mente."},
+ {q:"La palabra griega logos significa…",o:["estudio, tratado","alma","experimento","pensamiento"],w:"Logos se refiere al estudio o tratado de algo, como en biología o sociología."},
+ {q:"Entonces, etimológicamente, psicología es…",o:["el estudio del alma o de la mente","el estudio de la conducta observable","la medicina de los nervios","el estudio del cerebro"],w:"Psyché + logos: estudio del alma o de la mente. Hoy se define como la ciencia de la conducta y los procesos mentales."}
+];
+let a0=0;
+(function(){const box=$("#q0");Q0.forEach((it,idx)=>{
+  const m=document.createElement("div");m.className="mini";
+  const p=document.createElement("p");p.textContent=(idx+1)+". "+it.q;
+  const og=document.createElement("div");og.className="opts";
+  shuffle(it.o).forEach(t=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+    b.onclick=()=>{
+      og.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===it.o[0])x.classList.add("pick-ok")});
+      const ok=t===it.o[0];if(!ok)b.classList.add("pick-bad");
+      const w=document.createElement("p");w.style.cssText="margin:10px 0 0;font-weight:400;font-size:15px";w.textContent=(ok?"Correcto. ":"No es esa. ")+it.w;m.appendChild(w);
+      a0++;if(ok)m.dataset.ok="1";
+      if(a0===Q0.length){const n=box.querySelectorAll("[data-ok]").length;const r=$("#r0");r.className="res "+(n===3?"ok":"info");r.textContent="Acertaste "+n+" de 3. "+(n===3?"Ya dominas el origen de la palabra.":"Voltea otra vez las fichas y repasa.");mark(0)}
+    };og.appendChild(b)});
+  m.append(p,og);box.appendChild(m)})})();
+
+/* ordenar genérico */
+function sorter(cfg){
+  const items=cfg.items; // en orden correcto
+  let tray=shuffle(items.map((_,i)=>i)),placed=[];
+  const slots=$(cfg.slots),trayEl=$(cfg.tray),chk=$(cfg.chk),res=$(cfg.res);
+  function card(i,cls){const b=document.createElement("button");b.type="button";b.className="fi"+(cls?" "+cls:"");
+    const t=document.createElement("b");t.textContent=items[i].t;b.appendChild(t);
+    if(items[i].s){const s=document.createElement("span");s.textContent=items[i].s;b.appendChild(s)}return b}
+  function draw(checked){
+    slots.innerHTML="";trayEl.innerHTML="";
+    for(let k=0;k<items.length;k++){
+      const row=document.createElement("div");row.className="slot";
+      const n=document.createElement("span");n.className="n";n.textContent=k+1;row.appendChild(n);
+      if(k<placed.length){
+        const i=placed[k];const ok=checked&&i===k;const bad=checked&&i!==k;
+        const c=card(i,ok?"ok":bad?"bad":"");
+        if(ok&&items[i].w){const w=document.createElement("span");w.className="why";w.textContent=items[i].w;c.appendChild(w)}
+        if(!checked)c.onclick=()=>{placed.splice(k,1);tray.push(i);draw(false);res.className="res"};
+        row.appendChild(c)}
+      else{const e=document.createElement("span");e.className="e";e.textContent=k===placed.length?"Siguiente ficha aquí":"";row.appendChild(e)}
+      slots.appendChild(row)}
+    tray.forEach(i=>{const c=card(i);c.onclick=()=>{tray=tray.filter(x=>x!==i);placed.push(i);draw(false);res.className="res"};trayEl.appendChild(c)});
+    chk.disabled=placed.length!==items.length||checked;
+  }
+  chk.onclick=()=>{
+    const n=placed.filter((i,k)=>i===k).length;
+    draw(true);
+    if(n===items.length){res.className="res ok";res.textContent="Orden correcto. "+cfg.okMsg;cfg.done()}
+    else{res.className="res bad";res.textContent="Acomodaste bien "+n+" de "+items.length+". Las fichas en rojo están fuera de lugar: reinicia e inténtalo de nuevo."}
+  };
+  $(cfg.reset).onclick=()=>{tray=shuffle(items.map((_,i)=>i));placed=[];res.className="res";draw(false)};
+  draw(false);
+}
+sorter({
+  items:[
+   {t:"Aprox. 350 a. C. · Aristóteles",s:"Escribe sobre el alma",w:"Piensa el alma como principio de la vida."},
+   {t:"1641 · Descartes",s:"Mente y cuerpo",w:"Propone que la mente y el cuerpo son distintos (dualismo)."},
+   {t:"1690 · Locke",s:"Empirismo",w:"Sostiene que el conocimiento viene de la experiencia."},
+   {t:"1879 · Wilhelm Wundt",s:"Laboratorio en Leipzig",w:"Funda el laboratorio de psicología experimental, fecha convencional del inicio de la psicología científica."},
+   {t:"1913 · John B. Watson",s:"Conductismo",w:"Propone estudiar solo la conducta observable."},
+   {t:"Años 1950 a 1960 · Revolución cognitiva",s:"Se recupera la mente",w:"Vuelve el estudio de los procesos mentales, ahora con método científico."}],
+  slots:"#slots",tray:"#tray",chk:"#chk1",res:"#r1",reset:"#rs1",
+  okMsg:"Así avanzó la psicología de la filosofía a la ciencia.",done:()=>mark(1)});
+
+/* ficha 3 */
+const C=[
+ ["Razonar sobre si el alma sigue existiendo después de la muerte.","f","Es una pregunta que se responde argumentando, sin datos que se puedan medir."],
+ ["Medir cuántos milisegundos tarda una persona en reaccionar a una luz.","c","Medir y registrar es parte del método científico, como en el laboratorio de Wundt."],
+ ["Debatir si la mente y el cuerpo son la misma cosa.","f","Es un debate filosófico, como el de Descartes."],
+ ["Repetir un experimento con otros participantes para ver si da el mismo resultado.","c","La replicación permite comprobar que un resultado es confiable."],
+ ["Preguntarse qué es el alma usando solo la razón.","f","Se razona sin experimentar ni medir."],
+ ["Comparar resultados de varios grupos que hicieron la misma tarea en las mismas condiciones.","c","Controlar condiciones y comparar datos es propio de la ciencia."],
+ ["Defender una idea sobre la mente porque suena lógica, sin comprobarla.","f","Falta comprobación con datos, así que sigue siendo reflexión."],
+ ["Usar instrumentos para medir la atención en un laboratorio.","c","Instrumentos y mediciones sistemáticas caracterizan al método científico."]];
+let ok2=0,an2=0;
+(function(){const box=$("#cl");C.forEach(it=>{
+  const d=document.createElement("div");d.className="item";
+  const p=document.createElement("p");p.textContent=it[0];
+  const og=document.createElement("div");og.className="opts";
+  [["f","Reflexión filosófica"],["c","Método científico"]].forEach(([k,t])=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+    b.onclick=()=>{
+      og.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      const ok=k===it[1];b.classList.add(ok?"pick-ok":"pick-bad");
+      d.classList.add(ok?"ok":"bad");
+      const f=document.createElement("p");f.className="fb";f.textContent=(ok?"Correcto. ":"No es esa. Corresponde a "+(it[1]==="f"?"reflexión filosófica":"método científico")+". ")+it[2];d.appendChild(f);
+      an2++;if(ok)ok2++;
+      $("#sc2").textContent="Llevas "+ok2+" de "+an2+" correctas";
+      if(an2===C.length){$("#sc2").textContent="Resultado final: "+ok2+" de "+C.length+(ok2>=7?". Muy bien.":". Repasa la diferencia entre argumentar y comprobar con datos.");mark(2)}
+    };og.appendChild(b)});
+  d.append(p,og);box.appendChild(d)})})();
+
+/* ficha 4 */
+const ST3=["Origen etimológico","Antecedentes filosóficos","Estudio experimental","Consolidación científica","Concepto y objeto de estudio actual"];
+const HINT=["psyché + logos: estudio del alma o la mente","Aristóteles, Descartes, Locke","Wundt y el laboratorio de 1879","Método científico, medición y resultados que se comprueban","Ciencia de la conducta y los procesos mentales"];
+sorter({
+  items:ST3.map((t,i)=>({t:t,s:"",w:""})),
+  slots:"#slots3",tray:"#tray3",chk:"#chk3",res:"#r3",reset:"#rs3",
+  okMsg:"Ahora escribe qué cambió en cada paso.",
+  done:()=>{$("#write3").hidden=false;buildFields();mark(3)}});
+let built=false;
+function buildFields(){if(built)return;built=true;const f=$("#fields3");
+  ST3.forEach((t,i)=>{const l=document.createElement("label");l.htmlFor="f3"+i;l.textContent=(i+1)+". "+t;
+    const ta=document.createElement("textarea");ta.id="f3"+i;ta.placeholder="Pista: "+HINT[i];f.append(l,ta)})}
+$("#cp3").onclick=()=>{
+  const txt="De la reflexión filosófica a la Psicología científica\n"+ST3.map((t,i)=>(i+1)+". "+t+": "+($("#f3"+i).value.trim()||"(sin respuesta)")).join("\n");
+  const m=$("#cm3");
+  try{navigator.clipboard.writeText(txt).then(()=>m.textContent="Copiado. Pégalo en tu documento o mensaje.",()=>m.textContent="No se pudo copiar automáticamente. Selecciona tus textos y cópialos a mano.")}catch(e){m.textContent="No se pudo copiar automáticamente. Selecciona tus textos y cópialos a mano."}
+};
+show(0);
+</script>
+<!-- ===== Lectura detective y caso con decisiones (motor común) ===== -->
+<style>
+.lx-read{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:20px 20px 14px;font-size:17.5px;line-height:1.75}
+.lx-read p{margin:0 0 14px}
+.lx-ph{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone;font:inherit;color:inherit;background:transparent;border:0;padding:1px 2px;margin:0;border-bottom:2px dotted var(--gold);cursor:pointer;border-radius:4px;text-align:left;line-height:inherit}
+.lx-ph:hover{background:var(--gold-soft)}
+.lx-ph.ok{background:var(--ok-bg);color:var(--ok-ink);border-bottom:2px solid var(--ok-ink);font-weight:600;cursor:default}
+.lx-ph.no{background:var(--bad-bg);color:var(--bad-ink);border-bottom:2px solid transparent;text-decoration:line-through;cursor:default}
+.lx-goal{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--gold-soft);color:var(--on-gold);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-weight:600}
+.lx-dots{display:flex;gap:6px}
+.lx-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--on-gold);display:block}
+.lx-dots i.on{background:var(--ok-ink);border-color:var(--ok-ink)}
+.lx-notes{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.lx-notes li{padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.45}
+.lx-notes li.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.lx-notes li.no{background:var(--bad-bg);color:var(--bad-ink)}
+.lx-story{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:20px}
+.lx-trail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lx-trail span{font:600 12.5px/1.2 var(--font-b);padding:6px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.lx-scene{font-size:17.5px;line-height:1.7;margin:0 0 14px}
+.lx-scene small{display:block;font:700 12px/1 var(--font-b);letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:10px}
+.lx-cons{border-left:4px solid var(--gold);background:var(--gold-soft);color:var(--on-gold);padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 14px;font-size:15.5px}
+.lx-ch{display:grid;gap:10px}
+.lx-ch .opt{width:100%;text-align:left;font-weight:500;line-height:1.35}
+.lx-end{border-radius:14px;padding:18px;margin:4px 0 14px}
+.lx-end.good{background:var(--ok-bg);color:var(--ok-ink)}
+.lx-end.mid{background:var(--gold-soft);color:var(--on-gold)}
+.lx-end.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.lx-end b{display:block;font:700 19px/1.3 var(--font-d);margin-bottom:6px}
+.lx-end p{margin:0}
+</style>
+<script>
+function lxq(t){return /^[«"]/.test(t)?t:"«"+t+"»"}
+function lxReading(boxId,scoreId,tab,R){
+  const box=document.getElementById(boxId),sc=document.getElementById(scoreId);
+  const total=R.paras.flat().filter(s=>typeof s!=="string"&&s.ok).length;let found=0,miss=0;
+  const goal=document.createElement("div");goal.className="lx-goal";
+  const gt=document.createElement("span");gt.textContent=R.goal;
+  const dots=document.createElement("div");dots.className="lx-dots";dots.setAttribute("aria-hidden","true");
+  for(let i=0;i<total;i++)dots.appendChild(document.createElement("i"));
+  goal.append(gt,dots);
+  const rd=document.createElement("div");rd.className="lx-read";
+  const notes=document.createElement("ul");notes.className="lx-notes";notes.setAttribute("aria-live","polite");
+  R.paras.forEach(par=>{const p=document.createElement("p");
+    par.forEach(seg=>{
+      if(typeof seg==="string"){p.appendChild(document.createTextNode(seg));return}
+      const b=document.createElement("span");b.setAttribute("role","button");b.tabIndex=0;b.className="lx-ph";b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.onclick()}};b.textContent=seg.t;
+      b.onclick=()=>{if(b.dataset.d)return;b.dataset.d="1";b.setAttribute("aria-disabled","true");b.tabIndex=-1;
+        const li=document.createElement("li");
+        if(seg.ok){found++;b.classList.add("ok");li.className="ok";li.textContent="✓ "+lxq(seg.t)+". "+seg.w;dots.children[found-1].classList.add("on")}
+        else{miss++;b.classList.add("no");li.className="no";li.textContent=lxq(seg.t)+" no es un ejemplo. "+seg.w}
+        notes.prepend(li);
+        sc.textContent=found<total?("Encontraste "+found+" de "+total):("Encontraste "+total+" de "+total+(miss?" · "+miss+(miss===1?" intento fallido":" intentos fallidos"):" · sin errores")+". "+(R.done||""));
+        if(found===total){rd.querySelectorAll(".lx-ph:not([data-d])").forEach(x=>{x.dataset.d="1";x.tabIndex=-1;x.style.borderBottomColor="transparent";x.style.cursor="default"});mark(tab)}
+      };
+      p.appendChild(b)});
+    rd.appendChild(p)});
+  box.append(goal,rd,notes);
+  sc.textContent="Encontraste 0 de "+total;
+}
+function lxStory(boxId,scoreId,tab,S){
+  const box=document.getElementById(boxId),sc=document.getElementById(scoreId);
+  const wrap=document.createElement("div");wrap.className="lx-story";box.appendChild(wrap);
+  let trail=[];
+  function render(id,cons){
+    wrap.innerHTML="";
+    if(trail.length){const t=document.createElement("div");t.className="lx-trail";trail.forEach((x,i)=>{const s=document.createElement("span");s.textContent=(i+1)+". "+x;t.appendChild(s)});wrap.appendChild(t)}
+    if(cons){const c=document.createElement("p");c.className="lx-cons";c.textContent=cons;wrap.appendChild(c)}
+    const end=S.ends[id];
+    if(end){
+      const e=document.createElement("div");e.className="lx-end "+end.tone;
+      const b=document.createElement("b");b.textContent=(end.tone==="good"?"Final recomendado: ":end.tone==="mid"?"Final a medias: ":"Final de riesgo: ")+end.title;
+      const p=document.createElement("p");p.textContent=end.text;e.append(b,p);wrap.appendChild(e);
+      const l=document.createElement("p");l.className="lx-cons";l.style.borderLeftColor="var(--green)";l.textContent="Lo que aprendemos: "+S.lesson;wrap.appendChild(l);
+      const lab=document.createElement("label");lab.textContent=S.ask;const ta=document.createElement("textarea");lab.appendChild(ta);wrap.appendChild(lab);
+      const row=document.createElement("div");row.className="row";row.style.marginTop="12px";
+      const again=document.createElement("button");again.type="button";again.className="btn ghost";again.textContent="Probar otro camino";
+      again.onclick=()=>{trail=[];render(S.start)};row.appendChild(again);wrap.appendChild(row);
+      sc.textContent="Llegaste al final: «"+end.title+"».";
+      mark(tab);return}
+    const sn=S.scenes[id];
+    const p=document.createElement("div");p.className="lx-scene";
+    const sm=document.createElement("small");sm.textContent="Escena "+(trail.length+1);p.appendChild(sm);
+    sn.t.split("\n").forEach(par=>{const q=document.createElement("p");q.style.margin="0 0 10px";q.textContent=par;p.appendChild(q)});
+    wrap.appendChild(p);
+    const ch=document.createElement("div");ch.className="lx-ch";
+    sn.c.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="opt w";b.textContent=c.t;
+      b.onclick=()=>{trail.push(c.t.length>46?c.t.slice(0,44).trim()+"…":c.t);render(c.to,c.f)};ch.appendChild(b)});
+    wrap.appendChild(ch);
+  }
+  render(S.start);
+}
+</script>
+<script>
+lxReading("lx4","lxs4",4,{"goal": "Encuentra 4 rasgos de la psicología científica", "done": "Esos cuatro rasgos son los que separan a la psicología científica de la reflexión filosófica.", "paras": [["Es 1879 y Wilhelm Wundt abre un pequeño cuarto en la Universidad de Leipzig. Por siglos, los filósofos habían hablado del alma ", {"t": "sin poder comprobar sus ideas", "ok": false, "w": "Así era la reflexión filosófica: valiosa, pero sin pruebas. Es justo lo que la psicología científica quiso superar."}, "."], ["Wundt llena el cuarto de ", {"t": "relojes de precisión y aparatos para medir tiempos de reacción", "ok": true, "w": "Un laboratorio con instrumentos permite medir en lugar de suponer."}, ". Un estudiante escucha un sonido y aprieta un botón lo más rápido que puede. Wundt ", {"t": "anota cuántas milésimas de segundo tarda", "ok": true, "w": "Medir y registrar datos es la base del método científico."}, "."], ["No le basta con una persona: ", {"t": "repite la prueba muchas veces y con distintos voluntarios", "ok": true, "w": "Repetir y comparar permite saber si un resultado es confiable y no una casualidad."}, ". Algunos visitantes opinan que ", {"t": "la mente es demasiado misteriosa para estudiarla", "ok": false, "w": "Es una opinión, no un rasgo de la ciencia. Wundt demostró lo contrario."}, "."], ["Wundt ", {"t": "escribe sus métodos para que otros laboratorios puedan hacer lo mismo", "ok": true, "w": "Si otros pueden repetir el experimento y obtener lo mismo, el conocimiento se vuelve científico."}, ". Pronto llegan estudiantes de muchos países, y ", {"t": "el cuarto era pequeño y estaba en un edificio antiguo", "ok": false, "w": "Es un detalle de la historia, pero no explica por qué fue ciencia."}, "."]]});
+lxStory("lx5","lxs5",5,{"start": "s1", "scenes": {"s1": {"t": "Wundt te pide una respuesta para mañana. Tu compañero dice: «Es obvio, el sonido es más rápido. Yo lo siento así».\n¿Qué haces?", "c": [{"t": "Le creo: él tiene experiencia y lo siente así.", "to": "s2b", "f": "Una impresión personal no es un dato. Te quedas sin nada que mostrar a Wundt."}, {"t": "Propongo medirlo con el cronoscopio del laboratorio.", "to": "s2a", "f": "Wundt sonríe: «Eso es psicología experimental»."}]}, "s2a": {"t": "Mides a tu compañero: 0.15 segundos con sonido y 0.18 con luz. ¡Parece que el sonido gana!\n¿Qué sigue?", "c": [{"t": "Lo anoto como resultado final: ya lo medí.", "to": "e_mid", "f": "Mediste, pero con una sola persona. ¿Y si tu compañero es especialmente rápido para los sonidos?"}, {"t": "Repito la prueba con varios voluntarios y varias veces.", "to": "s3", "f": "Más datos, más confianza en el resultado."}]}, "s2b": {"t": "Wundt pregunta: «¿Cómo lo sabes?». Tu compañero responde: «Porque lo siento». Wundt frunce el ceño.\n¿Qué haces ahora?", "c": [{"t": "Le digo que hay cosas de la mente que no se pueden medir.", "to": "e_bad", "f": "Wundt contesta: «Por eso la psicología se había quedado en la filosofía»."}, {"t": "Pido una oportunidad para medirlo.", "to": "s2a", "f": "Bien rectificado: decides poner a prueba la idea."}]}, "s3": {"t": "Con 20 voluntarios el sonido sigue siendo más rápido en promedio. Wundt quiere publicar.\n¿Qué incluyes en el informe?", "c": [{"t": "Solo la conclusión: «El sonido es más rápido».", "to": "e_mid2", "f": "Sin el método, nadie puede comprobar tu trabajo."}, {"t": "La conclusión, el método paso a paso y los datos.", "to": "e_good", "f": "Otros laboratorios podrán repetir tu experimento."}]}}, "ends": {"e_good": {"title": "Ciencia comprobable", "tone": "good", "text": "Mediste, repetiste con varias personas y explicaste tu método. Otros pueden comprobar tu resultado: eso es lo que convirtió a la psicología en ciencia."}, "e_mid": {"title": "Un dato aislado", "tone": "mid", "text": "Medir fue un gran paso, pero una sola persona no basta para concluir algo sobre todos."}, "e_mid2": {"title": "Resultado sin método", "tone": "mid", "text": "Tu conclusión puede ser cierta, pero sin explicar cómo la obtuviste nadie puede comprobarla."}, "e_bad": {"title": "De regreso a la filosofía", "tone": "bad", "text": "Te quedaste en la opinión. Sin medir ni comprobar, no hay psicología científica."}}, "lesson": "la psicología se volvió ciencia cuando empezó a medir, repetir y explicar sus métodos para que otros pudieran comprobarlos.", "ask": "¿Qué pregunta sobre la mente te gustaría medir tú, y cómo lo harías?"});
+</script>
+<script>window.CERT_CFG={"title": "Laboratorio de fichas: el nacimiento de la psicología (1.1)"};</script>
+<!-- ===== Registro y constancia (módulo común) ===== -->
+<style>
+.cx-scrim{position:fixed;inset:0;z-index:9999;background:rgba(6,14,10,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.cx-scrim[hidden]{display:none!important}
+.cx-card{width:100%;max-width:520px;background:#FBFAF4;color:#14281D;border-radius:20px;border-top:6px solid #C79A2A;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:26px 24px;font:400 16px/1.5 "Inter","Segoe UI",system-ui,sans-serif;margin:auto}
+.cx-card.wide{max-width:760px}
+.cx-k{font:600 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0E6B3F;margin:0 0 8px}
+.cx-card h2{font:700 24px/1.2 "Outfit","Inter",system-ui,sans-serif;margin:0 0 6px;color:#0A4D2E}
+.cx-card p{margin:0 0 12px;color:#3C5245}
+.cx-card label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px;color:#14281D}
+.cx-card input{width:100%;box-sizing:border-box;font:500 16px "Inter",system-ui,sans-serif;padding:11px 12px;border:2px solid #CFDCD2;border-radius:10px;background:#FFFFFF;color:#14281D}
+.cx-card input:focus{outline:none;border-color:#0E6B3F}
+.cx-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cx-btn{font:600 15.5px/1 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;background:#0E6B3F;color:#FFFFFF;text-decoration:none;display:inline-block}
+.cx-btn.gold{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100}
+.cx-btn.ghost{background:transparent;color:#14281D;border:2px solid #CFDCD2}
+.cx-err{color:#8E1F1F;font-weight:600;font-size:14.5px;min-height:1.2em;margin:8px 0 0}
+.cx-small{font-size:13.5px;color:#55695C;margin:12px 0 0}
+.cx-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #CFDCD2;margin:6px 0 4px;background:#fff}
+.cx-pill{position:fixed;z-index:9990;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);font:600 14px/1.2 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#0A4D2E;color:#F2FAF5;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-pill.ready{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100;animation:cxp 1.6s ease-in-out 3}
+@keyframes cxp{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.cx-pill.ready{animation:none}}
+</style>
+<div class="cx-scrim" id="cxReg" role="dialog" aria-modal="true" aria-labelledby="cxRegT">
+  <form class="cx-card" id="cxForm" novalidate>
+    <p class="cx-k">Registro</p>
+    <h2 id="cxRegT">Antes de empezar</h2>
+    <p id="cxRegLead">Escribe tus datos tal como quieres que aparezcan en tu constancia.</p>
+    <label for="cxName" id="cxNameL">Nombre completo</label>
+    <input id="cxName" autocomplete="name" maxlength="70" placeholder="Nombre y apellidos">
+    <label for="cxGroup">Grupo</label>
+    <input id="cxGroup" maxlength="20" placeholder="Ej. 601">
+    <label for="cxList">Número de lista (opcional)</label>
+    <input id="cxList" maxlength="5" inputmode="numeric">
+    <p class="cx-err" id="cxErr" aria-live="polite"></p>
+    <div class="cx-row"><button class="cx-btn" type="submit">Comenzar</button></div>
+    <p class="cx-small">Tus datos solo se usan en esta pantalla para generar tu constancia. No se envían a ninguna parte.</p>
+  </form>
+</div>
+<div class="cx-scrim" id="cxDone" role="dialog" aria-modal="true" aria-labelledby="cxDoneT" hidden>
+  <div class="cx-card wide">
+    <p class="cx-k">Laboratorio completado</p>
+    <h2 id="cxDoneT">Tu constancia está lista</h2>
+    <p>Descárgala y entrégala donde te indique tu docente.</p>
+    <img class="cx-img" id="cxImg" alt="Constancia con tu nombre, grupo, laboratorio, resultados, fecha y folio">
+    <div class="cx-row">
+      <a class="cx-btn gold" id="cxDl" href="#">Descargar constancia (JPG)</a>
+      <button class="cx-btn ghost" id="cxCopy" type="button">Copiar resumen</button>
+      <button class="cx-btn ghost" id="cxClose" type="button">Volver al laboratorio</button>
+    </div>
+    <p class="cx-err" id="cxMsg" aria-live="polite" style="color:#0E6B3F"></p>
+    <p class="cx-small">Si el botón no descarga el archivo, mantén presionada la imagen (celular) o haz clic derecho sobre ella y elige «Guardar imagen».</p>
+  </div>
+</div>
+<button class="cx-pill" id="cxPill" type="button" hidden></button>
+<script>
+(function(){
+  const C=Object.assign({
+    title:document.title,
+    nameLabel:"Nombre completo",
+    done:function(){const p=document.getElementById("pg");if(!p)return false;const m=/(\d+)\s*\/\s*(\d+)/.exec(p.textContent);return !!m&&+m[2]>0&&m[1]===m[2]},
+    summary:function(){
+      const out=[];
+      document.querySelectorAll("section.panel").forEach(s=>{
+        const h=s.querySelector("h2");if(!h)return;
+        const name=h.textContent.replace(/^Actividad\s*\d+\s*·\s*/i,"").replace(/^Ficha\s*\d+\s*·\s*/i,"").trim();
+        let r="";s.querySelectorAll(".score,.res").forEach(e=>{const m=/(\d+)\s*de\s*(\d+)/.exec(e.textContent);if(m&&!r)r=m[1]+" de "+m[2]});
+        out.push(name+": "+(r||"completada"));
+      });
+      return out;
+    }
+  },window.CERT_CFG||{});
+  const $=id=>document.getElementById(id);
+  let who=null,shown=false,png="";
+  $("cxNameL").textContent=C.nameLabel;
+  if(C.lead)$("cxRegLead").textContent=C.lead;
+  setTimeout(()=>{try{$("cxName").focus()}catch(e){}},60);
+  $("cxForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const n=$("cxName").value.replace(/\s+/g," ").trim(),g=$("cxGroup").value.trim(),l=$("cxList").value.trim();
+    if(n.length<5||n.indexOf(" ")<0){$("cxErr").textContent="Escribe tu nombre completo (nombre y apellido).";$("cxName").focus();return}
+    if(!g){$("cxErr").textContent="Escribe tu grupo.";$("cxGroup").focus();return}
+    who={n:n,g:g,l:l,start:new Date()};
+    $("cxReg").hidden=true;
+    const p=$("cxPill");p.hidden=false;p.textContent=n+" · "+g;p.title="Registrado";p.onclick=()=>{if(png)openDone()};
+  });
+  function folio(){const t=Date.now().toString(36).toUpperCase().slice(-5);const r=Math.random().toString(36).slice(2,5).toUpperCase();return "PSI-"+t+"-"+r}
+  function wrap(x,text,maxW){const w=String(text).split(" ");const lines=[];let cur="";w.forEach(word=>{const t=cur?cur+" "+word:word;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=word}else cur=t});if(cur)lines.push(cur);return lines}
+  function draw(lines,code,end){
+    const W=1600,H=1131,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    const D='"Outfit","Inter",Arial,sans-serif',B='"Inter",Arial,sans-serif';
+    x.fillStyle="#FBFAF4";x.fillRect(0,0,W,H);
+    x.strokeStyle="#0A4D2E";x.lineWidth=18;x.strokeRect(36,36,W-72,H-72);
+    x.strokeStyle="#C79A2A";x.lineWidth=4;x.strokeRect(66,66,W-132,H-132);
+    x.fillStyle="#C79A2A";x.fillRect(W/2-90,128,180,6);
+    x.textAlign="center";x.textBaseline="alphabetic";
+    x.fillStyle="#0E6B3F";x.font="600 26px "+B;x.fillText("PSICOLOGÍA · EDUCACIÓN MEDIA SUPERIOR",W/2,186);
+    x.fillStyle="#0A4D2E";x.font="700 70px "+D;x.fillText("Constancia de participación",W/2,272);
+    x.fillStyle="#3C5245";x.font="400 30px "+B;x.fillText("Se hace constar que",W/2,340);
+    let fs=76;x.font="700 "+fs+"px "+D;while(x.measureText(who.n).width>1300&&fs>36){fs-=2;x.font="700 "+fs+"px "+D}
+    x.fillStyle="#14281D";x.fillText(who.n,W/2,428);
+    x.strokeStyle="#C79A2A";x.lineWidth=2;x.beginPath();x.moveTo(W/2-520,452);x.lineTo(W/2+520,452);x.stroke();
+    x.fillStyle="#3C5245";x.font="400 30px "+B;
+    x.fillText("del grupo "+who.g+(who.l?", número de lista "+who.l:"")+", realizó y concluyó el",W/2,506);
+    x.fillStyle="#0A4D2E";x.font="700 44px "+D;
+    let y=566;wrap(x,C.title,1300).slice(0,2).forEach(t=>{x.fillText(t,W/2,y);y+=54});
+    y+=14;
+    if(lines&&lines.length){
+      x.fillStyle="#0E6B3F";x.font="600 24px "+B;x.fillText("RESULTADOS",W/2,y);y+=40;
+      x.fillStyle="#14281D";x.font="400 27px "+B;
+      lines.slice(0,5).forEach(t=>{let s=String(t);while(x.measureText(s).width>1320&&s.length>10)s=s.slice(0,-2);if(s!==String(t))s=s.trim()+"…";x.fillText(s,W/2,y);y+=38});
+    }
+    const f=end.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+", "+end.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false})+" h";
+    const mins=Math.max(1,Math.round((end-who.start)/60000));
+    x.fillStyle="#3C5245";x.font="400 24px "+B;
+    x.fillText("Fecha: "+f+"   ·   Duración: "+mins+" min   ·   Folio: "+code,W/2,H-150);
+    x.fillStyle="#6A7D71";x.font="400 19px "+B;
+    x.fillText("Constancia de práctica generada automáticamente al concluir la actividad. No es un documento oficial de ninguna institución.",W/2,H-104);
+    return c.toDataURL("image/jpeg",0.92);
+  }
+  function slug(s){return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)}
+  let text="";
+  async function build(){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    const end=new Date(),code=folio();let lines=[];try{lines=C.summary()||[]}catch(e){}
+    png=draw(lines,code,end);
+    $("cxImg").src=png;const a=$("cxDl");a.href=png;a.download="Constancia_participacion_"+slug(C.title)+"_"+slug(who.n)+".jpg";
+    text="Constancia · "+C.title+"\n"+who.n+" · Grupo "+who.g+(who.l?" · No. "+who.l:"")+"\n"+lines.join("\n")+"\nFecha: "+end.toLocaleString("es-MX")+" · Folio: "+code;
+    const p=$("cxPill");p.classList.add("ready");p.textContent="Ver mi constancia";p.title="Ver mi constancia";
+  }
+  function openDone(){$("cxMsg").textContent="";$("cxDone").hidden=false;setTimeout(()=>{try{$("cxDl").focus()}catch(e){}},60)}
+  $("cxClose").onclick=()=>{$("cxDone").hidden=true};
+  $("cxCopy").onclick=()=>{const m=$("cxMsg");const fail=()=>m.textContent="No se pudo copiar automáticamente. Usa la imagen de la constancia.";try{navigator.clipboard.writeText(text).then(()=>m.textContent="Resumen copiado.",fail)}catch(e){fail()}};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cxDone").hidden)$("cxDone").hidden=true});
+  setInterval(async()=>{
+    if(!who||shown)return;
+    let ok=false;try{ok=C.done()}catch(e){}
+    if(ok){shown=true;await build();setTimeout(openDone,700)}
+  },700);
+})();
+</script>
+<style>
+:root:root:root{--bg:#FBF5EA;--surface:#FFFDF8;--ink:#3B2615;--muted:#6E5843;--line:#E6D5B8;--green:#8A4B1E;--green-deep:#4A2A12;--on-green:#FFF4E3;--gold:#C98A3A;--gold-soft:#F6E3C2;--on-gold:#4A2A12;--btn-bg:#8A4B1E;--btn-fg:#FFF8EE;--focus:#C98A3A;--ok-bg:#DDF3E5;--ok-ink:#0F5A32;--bad-bg:#FBE1E1;--bad-ink:#8E1F1F;color-scheme:light;--font-d:"Libre Baskerville",Georgia,serif}
+body::before{background:var(--green-deep)}
+
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px}
+.top .kick{display:inline-block;font:700 12px/1 var(--font-b);letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:20px;background:var(--gold);color:var(--on-gold);margin:0 0 10px}
+.art{width:clamp(160px,22vw,250px)}
+.art svg{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.tab .n{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.top .wrap{grid-template-columns:minmax(0,1fr);gap:14px}.art{grid-row:1;justify-self:center;width:min(200px,58vw)}.top .prog{justify-self:start}}
+.top .kick{white-space:nowrap}
+/* --- línea del tiempo --- */
+.lay-timeline .tabs{background:var(--surface);box-shadow:0 2px 0 var(--line)}
+.lay-timeline .tabs .wrap{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:0;padding-block:14px 10px}
+.lay-timeline .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none!important;box-shadow:none!important;padding:4px;color:var(--muted);white-space:normal;text-align:center;border-radius:0}
+.lay-timeline .tab::before{content:"";position:absolute;top:21px;left:0;right:0;height:3px;background:var(--line)}
+.lay-timeline .tab:first-child::before{left:50%}.lay-timeline .tab:last-child::before{right:50%}
+.lay-timeline .tab .n{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:3px solid var(--line);font:700 15px/1 var(--font-d);color:var(--muted)}
+.lay-timeline .tab .l{font:600 13.5px/1.25 var(--font-b)}
+.lay-timeline .tab[aria-selected="true"] .n{background:var(--green);border-color:var(--green);color:var(--on-green);box-shadow:0 0 0 5px var(--gold-soft)}
+.lay-timeline .tab[aria-selected="true"] .l{color:var(--ink)}
+.lay-timeline .tab.done .n{border-color:var(--gold);background:var(--gold-soft);color:var(--on-gold)}
+.lay-timeline .tab.done::after{content:none}
+/* --- tablero de misiones --- */
+.lay-board nav.tabs{display:none}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:18px;margin-top:6px}
+.bcard{position:relative;text-align:left;font:inherit;color:var(--ink);border:0;border-radius:20px;padding:20px 18px 18px;background:var(--surface);box-shadow:0 8px 22px rgba(20,20,40,.09);border-top:9px solid var(--c,var(--green));cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .2s}
+.bcard:hover{transform:translateY(-3px)}
+.bcard .bn{font:700 34px/1 var(--font-d);color:var(--c,var(--green))}
+.bcard b{font:700 18px/1.25 var(--font-d)}
+.bcard small{color:var(--muted);font-size:14.5px;line-height:1.45;flex:1}
+.bcard em{align-self:flex-start;font:600 12.5px/1 var(--font-b);font-style:normal;padding:6px 10px;border-radius:20px;background:var(--bg);color:var(--muted)}
+.bcard.done em{background:var(--ok-bg);color:var(--ok-ink)}
+.bgrid .bcard:nth-child(6n+1){--c:var(--green)}.bgrid .bcard:nth-child(6n+2){--c:var(--gold)}.bgrid .bcard:nth-child(6n+3){--c:#2A9D8F}
+.bgrid .bcard:nth-child(6n+4){--c:#C0392B}.bgrid .bcard:nth-child(6n+5){--c:#6C5CE7}.bgrid .bcard:nth-child(6n+6){--c:#D4A017}
+.board-polaroid .bcard{border-top:0;border-radius:6px;padding:12px 12px 18px;background:#FFF;box-shadow:0 10px 24px rgba(36,22,63,.14)}
+.board-polaroid .bcard::before{content:"";display:block;height:84px;border-radius:4px;background:var(--c,var(--green));opacity:.88;margin-bottom:6px}
+.board-polaroid .bcard .bn{position:absolute;top:22px;left:22px;color:#FFF}
+.board-polaroid .bgrid .bcard:nth-child(odd){transform:rotate(-1.2deg)}.board-polaroid .bgrid .bcard:nth-child(even){transform:rotate(1.2deg)}
+.board-polaroid .bgrid .bcard:hover{transform:rotate(0) translateY(-3px)}
+.back{font:600 14.5px/1 var(--font-b);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;margin:0 0 16px}
+/* --- expediente lateral --- */
+.lay-side .tab{border-radius:10px 10px 0 0;border:2px solid var(--line);border-bottom:0;background:var(--bg);display:flex;gap:8px;align-items:center}
+.lay-side .tab .n{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--line);color:var(--ink);font:700 13px/1 var(--font-b)}
+.lay-side .tab[aria-selected="true"]{background:var(--green);color:var(--btn-fg);border-color:var(--green);box-shadow:none}
+.lay-side .tab[aria-selected="true"] .n{background:var(--btn-fg);color:var(--green)}
+@media(min-width:900px){
+ body.lay-side{display:grid;grid-template-columns:280px minmax(0,1fr)}
+ .lay-side .top{grid-column:1/-1}
+ .lay-side nav.tabs{grid-column:1;position:sticky;top:18px;align-self:start;background:transparent;border:0;margin:28px 0 0;padding-left:max(16px,env(safe-area-inset-left,0px))}
+ .lay-side .tabs .wrap{flex-direction:column;overflow:visible;padding:0;gap:10px;max-width:none;margin:0}
+ .lay-side .tab{white-space:normal;text-align:left;border-radius:0 14px 14px 0;border:2px solid var(--line);border-left:8px solid var(--line);background:var(--surface);padding:14px 14px}
+ .lay-side .tab[aria-selected="true"]{border-left-color:var(--gold)}
+ .lay-side main{grid-column:2;margin:0;max-width:880px}
+}
+/* --- camino --- */
+.lay-road .tabs{background:#3C4A57;border:0;position:sticky}
+.lay-road .tabs::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #F7E07A;opacity:.8}
+.lay-road .tabs .wrap{position:relative;gap:10px;padding-block:12px}
+.lay-road .tab{position:relative;display:flex;align-items:center;gap:8px;background:#FFF;color:#22313F;border-radius:999px;padding:7px 14px 7px 7px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lay-road .tab .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--on-gold);font:800 14px/1 var(--font-d)}
+.lay-road .tab[aria-selected="true"]{background:var(--gold);color:var(--on-gold);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lay-road .tab[aria-selected="true"] .n{background:#FFF;color:var(--green)}
+.lay-road .tab.done .n{background:#2BB673;color:#FFF}
+/* --- app de celular --- */
+.lay-phone nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.lay-phone .tabs .wrap{display:grid;gap:2px;overflow:visible;padding-block:6px}
+.lay-phone .tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;white-space:normal;text-align:center;background:none;border-radius:12px;min-width:0}
+.lay-phone .tab .n{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--bg);color:var(--muted);font:700 15px/1 var(--font-d)}
+.lay-phone .tab .l{font:600 11.5px/1.15 var(--font-b);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lay-phone .tab[aria-selected="true"]{background:none;color:var(--green);box-shadow:none}
+.lay-phone .tab[aria-selected="true"] .n{background:var(--green);color:#FFF;box-shadow:0 6px 14px rgba(58,61,181,.35)}
+.lay-phone .tab.done::after{content:none}.lay-phone .tab.done .n{background:var(--gold-soft);color:var(--on-gold)}
+.lay-phone main{padding-bottom:120px}
+.lay-phone .cx-pill{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.lay-phone .top{border-radius:0 0 28px 28px}
+/* --- semáforo --- */
+.lay-lights .tabs{background:#1B2730;border:0}
+.lay-lights .tabs .wrap{gap:14px;padding-block:12px}
+.lay-lights .tab{display:flex;align-items:center;gap:10px;background:#11181F;color:#C9D3DB;border-radius:999px;padding:6px 16px 6px 6px}
+.lay-lights .tab .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#5A2A2E;color:#F5C9CC;font:700 13px/1 var(--font-b)}
+.lay-lights .tab[aria-selected="true"]{background:#11181F;color:#FFF;box-shadow:inset 0 0 0 2px #FFB703}
+.lay-lights .tab[aria-selected="true"] .n{background:#FFB703;color:#3A2A00;box-shadow:0 0 14px #FFB703}
+.lay-lights .tab.done .n{background:#2BB673;color:#05301B;box-shadow:0 0 12px #2BB673}
+.lay-lights .tab.done::after{content:none}
+/* --- periódico --- */
+.lay-paper .top{background:var(--bg);color:var(--ink);border-bottom:0}
+.lay-paper .top .wrap{border-bottom:5px double var(--ink);padding-block:18px 22px}
+.lay-paper .top h1{font:900 clamp(32px,6.5vw,58px)/1.02 var(--font-d);letter-spacing:-.01em}
+.lay-paper .top p{font-style:italic;opacity:1;color:var(--muted)}
+.lay-paper .kick{background:var(--gold);color:#FFF;border-radius:0}
+.lay-paper .dateline{font:700 12px/1 var(--font-b);letter-spacing:.16em;text-transform:uppercase;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 0;margin:0 0 12px}
+.lay-paper .prog{background:var(--surface);border:2px solid var(--ink);border-radius:0;color:var(--ink)}
+.lay-paper .prog b{color:var(--gold)}
+.lay-paper .tabs{background:var(--bg);border-bottom:1px solid var(--ink)}
+.lay-paper .tab{border-radius:0;font:700 13.5px/1 var(--font-b);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-right:1px solid var(--line)}
+.lay-paper .tab .n{color:var(--gold);margin-right:6px}
+.lay-paper .tab[aria-selected="true"]{background:none;color:var(--ink);box-shadow:inset 0 -4px 0 var(--gold)}
+.lay-paper h2{font:900 clamp(26px,4.5vw,40px)/1.1 var(--font-d);color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:8px}
+.lay-paper .lead{color:var(--ink);font-size:18px}
+.lay-paper .lead::first-letter{float:left;font:900 54px/.85 var(--font-d);color:var(--gold);margin:6px 8px 0 0}
+.lay-paper .item,.lay-paper .mini,.lay-paper .lx-read,.lay-paper .lx-story{border-radius:2px;box-shadow:2px 3px 0 rgba(0,0,0,.08)}
+.serif-heads h2,.serif-heads .top h1{letter-spacing:-.01em}
+</style>
+<script>window.SKIN={"lay": "timeline", "kick": "Viaje en el tiempo", "art": "<svg viewBox=\"0 0 320 220\" role=\"img\" aria-label=\"Columna griega, un cronoscopio antiguo y una línea del tiempo que llega a 1879\"><rect width=\"320\" height=\"220\" rx=\"22\" fill=\"#F6E7C8\"/><rect x=\"36\" y=\"48\" width=\"78\" height=\"13\" rx=\"3\" fill=\"#B98A4E\"/><rect x=\"44\" y=\"61\" width=\"62\" height=\"112\" fill=\"#EAD5AA\"/><g fill=\"#C9A66B\" opacity=\".75\"><rect x=\"51\" y=\"61\" width=\"5\" height=\"112\"/><rect x=\"62\" y=\"61\" width=\"5\" height=\"112\"/><rect x=\"73\" y=\"61\" width=\"5\" height=\"112\"/><rect x=\"84\" y=\"61\" width=\"5\" height=\"112\"/><rect x=\"95\" y=\"61\" width=\"5\" height=\"112\"/></g><rect x=\"32\" y=\"173\" width=\"86\" height=\"14\" rx=\"3\" fill=\"#B98A4E\"/><circle cx=\"214\" cy=\"98\" r=\"54\" fill=\"#A9541B\"/><circle cx=\"214\" cy=\"98\" r=\"43\" fill=\"#FFF8EA\"/><g stroke=\"#6B3E1F\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"214\" y1=\"60\" x2=\"214\" y2=\"68\"/><line x1=\"252\" y1=\"98\" x2=\"244\" y2=\"98\"/><line x1=\"214\" y1=\"136\" x2=\"214\" y2=\"128\"/><line x1=\"176\" y1=\"98\" x2=\"184\" y2=\"98\"/></g><line x1=\"214\" y1=\"98\" x2=\"238\" y2=\"74\" stroke=\"#6B3E1F\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"214\" cy=\"98\" r=\"6\" fill=\"#6B3E1F\"/><rect x=\"207\" y=\"152\" width=\"14\" height=\"22\" fill=\"#6B3E1F\"/><rect x=\"176\" y=\"173\" width=\"76\" height=\"14\" rx=\"4\" fill=\"#6B3E1F\"/><text x=\"262\" y=\"40\" font-family=\"Georgia,serif\" font-size=\"24\" font-weight=\"700\" fill=\"#6B3E1F\">1879</text><line x1=\"24\" y1=\"204\" x2=\"288\" y2=\"204\" stroke=\"#6B3E1F\" stroke-width=\"3\"/><path d=\"M288 197 L302 204 L288 211Z\" fill=\"#6B3E1F\"/><g fill=\"#A9541B\"><circle cx=\"76\" cy=\"204\" r=\"6\"/><circle cx=\"146\" cy=\"204\" r=\"6\"/><circle cx=\"214\" cy=\"204\" r=\"7\"/></g></svg>", "btitle": "", "variant": "", "serif": true};</script>
+<script>
+(function(){
+  const K=window.SKIN;const B=document.body;B.classList.add("lay-"+K.lay);if(K.variant)B.classList.add("board-"+K.variant);if(K.serif)B.classList.add("serif-heads");
+  const head=document.querySelector(".top .wrap");
+  if(head){const first=head.firstElementChild;if(K.lay!=="paper"){const k=document.createElement("span");k.className="kick";k.textContent=K.kick;first.prepend(k)}
+    if(K.lay==="paper"){const d=document.createElement("div");d.className="dateline";d.textContent="Edición especial · "+new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Psicología";first.prepend(d)}
+    const a=document.createElement("div");a.className="art";a.innerHTML=K.art;head.insertBefore(a,head.lastElementChild)}
+  const tl=document.getElementById("tl");
+  document.querySelectorAll("#tl .tab").forEach(t=>{const txt=t.textContent;t.setAttribute("aria-label",txt);const m=/^(\d+)\s*·\s*(.*)$/.exec(txt);if(!m)return;
+    t.textContent="";const n=document.createElement("span");n.className="n";n.textContent=m[1];const l=document.createElement("span");l.className="l";l.textContent=m[2];t.append(n,l)});
+  if(K.lay==="phone"&&tl)tl.style.gridTemplateColumns="repeat("+tl.children.length+",minmax(0,1fr))";
+  if(K.lay==="board"){
+    const main=document.querySelector("main");const panels=[...document.querySelectorAll("section.panel")];
+    const board=document.createElement("section");board.id="board";
+    const h=document.createElement("h2");h.textContent=K.btitle;const p=document.createElement("p");p.className="lead";p.textContent="Puedes hacerlas en el orden que quieras. Al completar todas, recibes tu constancia.";
+    const grid=document.createElement("div");grid.className="bgrid";board.append(h,p,grid);main.prepend(board);
+    function home(){board.hidden=false;panels.forEach(x=>x.hidden=true);scrollTo({top:0})}
+    panels.forEach((pn,i)=>{const t=(pn.querySelector("h2")||{}).textContent||"";const full=((pn.querySelector(".lead")||{}).textContent||"").trim();let ld=full.split(/(?<=\.)\s/)[0];if(ld.length<40)ld=full;
+      const c=document.createElement("button");c.type="button";c.className="bcard";
+      const bn=document.createElement("span");bn.className="bn";bn.textContent=String(i+1).padStart(2,"0");
+      const b=document.createElement("b");b.textContent=t.replace(/^(Actividad|Ficha)\s*\d+\s*·\s*/,"");
+      const sm=document.createElement("small");sm.textContent=ld.length>120?ld.slice(0,118)+"…":ld;
+      const em=document.createElement("em");em.textContent="Pendiente";c.append(bn,b,sm,em);
+      c.onclick=()=>{board.hidden=true;show(i)};grid.appendChild(c);
+      const back=document.createElement("button");back.type="button";back.className="back";back.textContent="← Volver al tablero";back.onclick=home;pn.prepend(back)});
+    const sync=()=>document.querySelectorAll("#tl .tab").forEach((t,i)=>{const c=grid.children[i];if(c&&t.classList.contains("done")&&!c.classList.contains("done")){c.classList.add("done");c.querySelector("em").textContent="Completada ✓"}});
+    new MutationObserver(sync).observe(tl,{subtree:true,attributes:true,attributeFilter:["class"]});
+    home();
+  }
+})();
+</script>
+</body>
+</html>

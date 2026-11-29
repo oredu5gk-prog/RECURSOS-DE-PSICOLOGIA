@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablero de repaso: personalidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Concepto: mesa de fichas. Cada pestaña es una actividad con fichas que se voltean, clasifican o completan. Verde y dorado como únicos colores institucionales. */
+:root{
+  --bg:#F3F6F3; --surface:#FFFFFF; --ink:#14281D; --muted:#44594D; --line:#CFDCD2;
+  --green:#0E6B3F; --green-deep:#0A4D2E; --on-green:#FFFFFF;
+  --gold:#C79A2A; --gold-soft:#F5E9C4; --on-gold:#3A2B05;
+  --ok-bg:#DDF3E5; --ok-ink:#0F5A32; --bad-bg:#FBE1E1; --bad-ink:#8E1F1F;
+  --btn-bg:#0E6B3F; --btn-fg:#FFFFFF; --focus:#9A7410;
+  --font-d:"Outfit","Segoe UI",system-ui,sans-serif; --font-b:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --focus:#E3BC52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --focus:#E3BC52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font-b)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--green-deep)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--green-deep);color:var(--on-green);border-bottom:5px solid var(--gold)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px;flex-wrap:wrap}
+.top h1{font:700 clamp(24px,4.5vw,34px)/1.15 var(--font-d);margin:0}
+.top p{margin:4px 0 0;color:var(--gold-soft);font-size:15px}
+main{padding-block:22px 48px}
+h2{font:700 clamp(22px,3.6vw,28px)/1.2 var(--font-d);margin:0 0 8px;color:var(--green)}
+.lead{color:var(--muted);max-width:68ch;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.btn{font:600 16px/1 var(--font-b);border:0;border-radius:9px;padding:13px 20px;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font:600 15px/1.3 var(--font-b);margin:12px 0 6px}
+input[type=text]{width:100%;font:500 16px var(--font-b);padding:10px 12px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.cnt button{min-width:52px}
+.cnt button[aria-pressed="true"]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.tm{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);min-width:0}
+.tm b{display:block;font:600 15px/1.2 var(--font-b);overflow-wrap:anywhere}
+.tm span{font:700 28px/1.2 var(--font-d);color:var(--green)}
+.tm.on{border-color:var(--gold);background:var(--gold-soft);color:var(--on-gold)}
+.tm.on span{color:var(--on-gold)}
+.turn{font:600 17px/1.3 var(--font-b);margin:0 0 12px}
+.board{display:grid;gap:10px}
+.cat{display:grid;grid-template-columns:minmax(96px,1.3fr) repeat(3,1fr);gap:10px;align-items:stretch}
+.cat h3{margin:0;display:flex;align-items:center;background:var(--green-deep);color:var(--on-green);border-radius:10px;padding:8px 12px;font:600 clamp(14px,2.4vw,19px)/1.2 var(--font-d);overflow-wrap:anywhere}
+.tile{font:700 clamp(20px,4vw,30px)/1 var(--font-d);padding:20px 4px;border:2px solid var(--gold);border-radius:10px;background:var(--gold-soft);color:var(--on-gold);cursor:pointer}
+.tile:hover{filter:brightness(.96)}
+.tile:disabled{background:transparent;border-color:var(--line);color:var(--muted);cursor:default;opacity:.55}
+.qbox .pts{display:inline-block;background:var(--gold);color:var(--on-gold);font:700 15px/1 var(--font-b);padding:6px 12px;border-radius:20px;margin-right:8px}
+.qbox .cat-n{font:600 14px/1 var(--font-b);letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.qbox h2{font-size:clamp(22px,4vw,30px);color:var(--ink);margin:12px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 18px/1.3 var(--font-b);text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.pick-ok{background:var(--ok-bg);border-color:var(--ok-ink);color:var(--ok-ink)}
+.opt.pick-bad{background:var(--bad-bg);border-color:var(--bad-ink);color:var(--bad-ink)}
+.opt:disabled{cursor:default}
+.fb{margin:14px 0;padding:12px 14px;border-radius:10px;font-size:16.5px}
+.fb.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.fb.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.rank{display:grid;gap:10px;margin:16px 0}
+.rank div{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font:600 19px/1.2 var(--font-b)}
+.rank div.first{border-color:var(--gold);background:var(--gold-soft);color:var(--on-gold)}
+.foot{color:var(--muted);font-size:14px;margin-top:18px}
+</style>
+
+<header class="top"><div class="wrap"><div><h1>Tablero de repaso</h1><p>Módulo 3 · Personalidad y enfoque psicodinámico</p></div></div></header>
+<main class="wrap">
+
+<section id="setup">
+  <h2>Prepara los equipos</h2>
+  <p class="lead">Juego de repaso por turnos. Cada equipo elige una casilla, responde y suma los puntos si acierta. Proyéctalo en el salón o juéguenlo en una sola pantalla.</p>
+  <div class="card">
+    <label>Número de equipos</label>
+    <div class="row cnt" id="cnt"></div>
+    <div id="names"></div>
+    <div class="row" style="margin-top:18px"><button class="btn" id="go" type="button">Comenzar</button></div>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="score" id="score"></div>
+  <p class="turn" id="turn"></p>
+  <div class="board" id="board"></div>
+  <p class="foot">Tip: sin respuesta correcta no hay puntos, pero se muestra la explicación para que todo el grupo repase. El juego no guarda datos.</p>
+</section>
+
+<section id="qs" hidden class="card qbox"></section>
+
+<section id="end" hidden>
+  <h2>Resultado final</h2>
+  <div class="rank" id="rank"></div>
+  <div class="row"><button class="btn" id="again" type="button">Jugar de nuevo</button></div>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* [pregunta, correcta, [distractores], explicación] */
+const CATS=[
+ {n:"Personalidad",q:[
+  ["Componente de la personalidad con base biológica y heredada:","Temperamento",["Carácter","Superyó","Arquetipo"],"El temperamento es la base biológica: energía, intensidad emocional, sociabilidad."],
+  ["Los valores, hábitos y normas formados con la experiencia pertenecen al…","Carácter",["Temperamento","Ello","Inconsciente colectivo"],"El carácter se forma con experiencia, educación y entorno."],
+  ["Marta fue inquieta y muy reactiva desde bebé, pero en la escuela aprendió a respetar turnos. Lo que aprendió es parte de su…","Carácter",["Temperamento","Inconsciente colectivo","Ello"],"Su inquietud de origen es temperamento; respetar turnos es algo aprendido, es decir, carácter."]]},
+ {n:"Freud",q:[
+  ["Para Freud, lo que influye en nuestra conducta sin que lo recordemos pertenece al…","Inconsciente",["Superyó","Carácter","Yo ideal"],"El inconsciente guarda deseos, recuerdos y miedos que no recordamos, pero que influyen."],
+  ["Instancia que busca placer inmediato: «lo quiero ya».","Ello",["Yo","Superyó","Persona"],"El ello funciona por impulsos y deseos inmediatos."],
+  ["Antes de insultar a un compañero, Luis piensa en las consecuencias y se contiene. ¿Qué instancia actuó?","Yo",["Ello","Superyó","Inconsciente colectivo"],"El yo media entre impulsos, normas y realidad."]]},
+ {n:"Defensas",q:[
+  ["«El profe me odia» (cuando el propio estudiante no entregó la tarea). ¿Qué mecanismo es?","Proyección",["Sublimación","Represión","Negación"],"Proyección: atribuir a otros lo propio."],
+  ["Tras reprobar: «igual esa materia no sirve para nada». ¿Qué mecanismo es?","Racionalización",["Negación","Desplazamiento","Sublimación"],"Racionalización: justificar con una explicación aparentemente lógica."],
+  ["Convertir el enojo en entrenamiento deportivo es…","Sublimación",["Represión","Proyección","Negación"],"Sublimación: transformar el impulso en algo socialmente valioso."]]},
+ {n:"Jung",q:[
+  ["Imágenes universales y heredadas como la sombra o el sí-mismo:","Arquetipos",["Mecanismos de defensa","Apegos","Rasgos de carácter"],"Jung llama arquetipos a esas imágenes universales del inconsciente colectivo."],
+  ["La «máscara social» que mostramos a los demás es, para Jung, la…","Persona",["Sombra","Individuación","Base segura"],"La persona es el rostro que adaptamos para la vida social."],
+  ["Proceso de integrar lo consciente y lo inconsciente para llegar a ser uno mismo:","Individuación",["Sublimación","Proyección","Apego seguro"],"La individuación es el camino de desarrollo de la personalidad en Jung."]]},
+ {n:"Bowlby",q:[
+  ["Bowlby estudió principalmente…","El apego",["Los arquetipos","Los sueños","Las defensas del yo"],"Su teoría explica el vínculo emocional con la figura que cuida."],
+  ["Un cuidador disponible que permite explorar el mundo con confianza es una…","Base segura",["Sombra","Defensa","Individuación"],"La base segura da confianza para explorar y volver."],
+  ["Las expectativas sobre uno mismo y los demás, formadas por los vínculos tempranos, se llaman…","Modelos internos de trabajo",["Arquetipos","Mecanismos de defensa","Superyó"],"Esos modelos guían las relaciones futuras, pero pueden cambiar con nuevas experiencias."]]}
+];
+const PT=[100,200,300];
+let teams=[],cur=0,left=0,n=3,used;
+function setupUI(){
+  const c=$("#cnt");c.innerHTML="";
+  [2,3,4].forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=k+" equipos";b.setAttribute("aria-pressed",k===n?"true":"false");b.onclick=()=>{n=k;setupUI()};c.appendChild(b)});
+  const keep=[...document.querySelectorAll("#names input")].map(i=>i.value);
+  const nm=$("#names");nm.innerHTML="";
+  for(let i=0;i<n;i++){const l=document.createElement("label");l.textContent="Nombre del equipo "+(i+1);const t=document.createElement("input");t.type="text";t.maxLength=24;t.value=keep[i]||("Equipo "+(i+1));l.appendChild(t);nm.appendChild(l)}
+}
+function start(){
+  teams=[...document.querySelectorAll("#names input")].map((i,k)=>({n:i.value.trim()||("Equipo "+(k+1)),s:0}));
+  cur=0;left=CATS.length*3;used={};
+  $("#setup").hidden=true;$("#end").hidden=true;$("#qs").hidden=true;$("#game").hidden=false;draw();window.scrollTo({top:0});
+}
+function draw(){
+  const sc=$("#score");sc.innerHTML="";
+  teams.forEach((t,i)=>{const d=document.createElement("div");d.className="tm"+(i===cur?" on":"");const b=document.createElement("b");b.textContent=t.n;const s=document.createElement("span");s.textContent=t.s;d.append(b,s);sc.appendChild(d)});
+  $("#turn").textContent="Turno de: "+teams[cur].n+". Elige una casilla.";
+  const bd=$("#board");bd.innerHTML="";
+  CATS.forEach((c,ci)=>{const r=document.createElement("div");r.className="cat";const h=document.createElement("h3");h.textContent=c.n;r.appendChild(h);
+    PT.forEach((p,pi)=>{const b=document.createElement("button");b.type="button";b.className="tile";b.textContent=p;b.setAttribute("aria-label",c.n+" "+p+" puntos");b.disabled=!!used[ci+"-"+pi];b.onclick=()=>ask(ci,pi);r.appendChild(b)});
+    bd.appendChild(r)});
+}
+function ask(ci,pi){
+  const c=CATS[ci],q=c.q[pi],pts=PT[pi];
+  $("#game").hidden=true;const box=$("#qs");box.hidden=false;box.innerHTML="";
+  const meta=document.createElement("div");const pp=document.createElement("span");pp.className="pts";pp.textContent=pts+" puntos";const cn=document.createElement("span");cn.className="cat-n";cn.textContent=c.n+" · Turno de "+teams[cur].n;meta.append(pp,cn);
+  const h=document.createElement("h2");h.textContent=q[0];
+  const og=document.createElement("div");og.className="opts";
+  shuffle([q[1]].concat(q[2])).forEach(t=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;
+    b.onclick=()=>{og.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q[1])x.classList.add("pick-ok")});
+      const ok=t===q[1];if(!ok)b.classList.add("pick-bad");
+      used[ci+"-"+pi]=1;left--;if(ok)teams[cur].s+=pts;
+      const f=document.createElement("p");f.className="fb "+(ok?"ok":"bad");f.textContent=(ok?"Correcto, +"+pts+" puntos para "+teams[cur].n+". ":"Respuesta incorrecta; no suma puntos. ")+q[3];
+      const nx=document.createElement("button");nx.type="button";nx.className="btn";nx.textContent=left>0?"Siguiente turno":"Ver resultado final";
+      nx.onclick=()=>{cur=(cur+1)%teams.length;box.hidden=true;if(left>0){$("#game").hidden=false;draw();window.scrollTo({top:0})}else finish()};
+      box.append(f,nx);nx.focus()};
+    og.appendChild(b)});
+  box.append(meta,h,og);window.scrollTo({top:0});
+}
+function finish(){
+  $("#end").hidden=false;const r=$("#rank");r.innerHTML="";
+  const sorted=teams.slice().sort((a,b)=>b.s-a.s);const top=sorted[0].s;
+  sorted.forEach(t=>{const d=document.createElement("div");if(t.s===top)d.className="first";const a=document.createElement("span");a.textContent=(t.s===top?"★ ":"")+t.n;const b=document.createElement("span");b.textContent=t.s+" pts";d.append(a,b);r.appendChild(d)});
+  window.scrollTo({top:0});
+}
+$("#go").onclick=start;
+$("#again").onclick=()=>{$("#end").hidden=true;$("#setup").hidden=false;setupUI()};
+setupUI();
+</script>
+<script>window.CERT_CFG={title:"Juego de repaso: tablero de personalidad (3.1 y 3.1.1)",nameLabel:"Nombre de quien registra el juego (docente o jefe de grupo)",lead:"Registra a la persona responsable y el grupo. Al terminar el juego se genera la constancia con el resultado de cada equipo.",
+done:function(){const e=document.getElementById("end");return !!e&&!e.hidden},
+summary:function(){return [...document.querySelectorAll("#rank div")].map(d=>[...d.querySelectorAll("span")].map(s=>s.textContent.replace("★ ","")).join(": "))}};</script>
+<!-- ===== Registro y constancia (módulo común) ===== -->
+<style>
+.cx-scrim{position:fixed;inset:0;z-index:9999;background:rgba(6,14,10,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.cx-scrim[hidden]{display:none!important}
+.cx-card{width:100%;max-width:520px;background:#FBFAF4;color:#14281D;border-radius:20px;border-top:6px solid #C79A2A;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:26px 24px;font:400 16px/1.5 "Inter","Segoe UI",system-ui,sans-serif;margin:auto}
+.cx-card.wide{max-width:760px}
+.cx-k{font:600 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0E6B3F;margin:0 0 8px}
+.cx-card h2{font:700 24px/1.2 "Outfit","Inter",system-ui,sans-serif;margin:0 0 6px;color:#0A4D2E}
+.cx-card p{margin:0 0 12px;color:#3C5245}
+.cx-card label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px;color:#14281D}
+.cx-card input{width:100%;box-sizing:border-box;font:500 16px "Inter",system-ui,sans-serif;padding:11px 12px;border:2px solid #CFDCD2;border-radius:10px;background:#FFFFFF;color:#14281D}
+.cx-card input:focus{outline:none;border-color:#0E6B3F}
+.cx-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cx-btn{font:600 15.5px/1 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;background:#0E6B3F;color:#FFFFFF;text-decoration:none;display:inline-block}
+.cx-btn.gold{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100}
+.cx-btn.ghost{background:transparent;color:#14281D;border:2px solid #CFDCD2}
+.cx-err{color:#8E1F1F;font-weight:600;font-size:14.5px;min-height:1.2em;margin:8px 0 0}
+.cx-small{font-size:13.5px;color:#55695C;margin:12px 0 0}
+.cx-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #CFDCD2;margin:6px 0 4px;background:#fff}
+.cx-pill{position:fixed;z-index:9990;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);font:600 14px/1.2 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#0A4D2E;color:#F2FAF5;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-pill.ready{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100;animation:cxp 1.6s ease-in-out 3}
+@keyframes cxp{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.cx-pill.ready{animation:none}}
+</style>
+<div class="cx-scrim" id="cxReg" role="dialog" aria-modal="true" aria-labelledby="cxRegT">
+  <form class="cx-card" id="cxForm" novalidate>
+    <p class="cx-k">Registro</p>
+    <h2 id="cxRegT">Antes de empezar</h2>
+    <p id="cxRegLead">Escribe tus datos tal como quieres que aparezcan en tu constancia.</p>
+    <label for="cxName" id="cxNameL">Nombre completo</label>
+    <input id="cxName" autocomplete="name" maxlength="70" placeholder="Nombre y apellidos">
+    <label for="cxGroup">Grupo</label>
+    <input id="cxGroup" maxlength="20" placeholder="Ej. 601">
+    <label for="cxList">Número de lista (opcional)</label>
+    <input id="cxList" maxlength="5" inputmode="numeric">
+    <p class="cx-err" id="cxErr" aria-live="polite"></p>
+    <div class="cx-row"><button class="cx-btn" type="submit">Comenzar</button></div>
+    <p class="cx-small">Tus datos solo se usan en esta pantalla para generar tu constancia. No se envían a ninguna parte.</p>
+  </form>
+</div>
+<div class="cx-scrim" id="cxDone" role="dialog" aria-modal="true" aria-labelledby="cxDoneT" hidden>
+  <div class="cx-card wide">
+    <p class="cx-k">Laboratorio completado</p>
+    <h2 id="cxDoneT">Tu constancia está lista</h2>
+    <p>Descárgala y entrégala donde te indique tu docente.</p>
+    <img class="cx-img" id="cxImg" alt="Constancia con tu nombre, grupo, laboratorio, resultados, fecha y folio">
+    <div class="cx-row">
+      <a class="cx-btn gold" id="cxDl" href="#">Descargar constancia (JPG)</a>
+      <button class="cx-btn ghost" id="cxCopy" type="button">Copiar resumen</button>
+      <button class="cx-btn ghost" id="cxClose" type="button">Volver al laboratorio</button>
+    </div>
+    <p class="cx-err" id="cxMsg" aria-live="polite" style="color:#0E6B3F"></p>
+    <p class="cx-small">Si el botón no descarga el archivo, mantén presionada la imagen (celular) o haz clic derecho sobre ella y elige «Guardar imagen».</p>
+  </div>
+</div>
+<button class="cx-pill" id="cxPill" type="button" hidden></button>
+<script>
+(function(){
+  const C=Object.assign({
+    title:document.title,
+    nameLabel:"Nombre completo",
+    done:function(){const p=document.getElementById("pg");if(!p)return false;const m=/(\d+)\s*\/\s*(\d+)/.exec(p.textContent);return !!m&&+m[2]>0&&m[1]===m[2]},
+    summary:function(){
+      const out=[];
+      document.querySelectorAll("section.panel").forEach(s=>{
+        const h=s.querySelector("h2");if(!h)return;
+        const name=h.textContent.replace(/^Actividad\s*\d+\s*·\s*/i,"").replace(/^Ficha\s*\d+\s*·\s*/i,"").trim();
+        let r="";s.querySelectorAll(".score,.res").forEach(e=>{const m=/(\d+)\s*de\s*(\d+)/.exec(e.textContent);if(m&&!r)r=m[1]+" de "+m[2]});
+        out.push(name+": "+(r||"completada"));
+      });
+      return out;
+    }
+  },window.CERT_CFG||{});
+  const $=id=>document.getElementById(id);
+  let who=null,shown=false,png="";
+  $("cxNameL").textContent=C.nameLabel;
+  if(C.lead)$("cxRegLead").textContent=C.lead;
+  setTimeout(()=>{try{$("cxName").focus()}catch(e){}},60);
+  $("cxForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const n=$("cxName").value.replace(/\s+/g," ").trim(),g=$("cxGroup").value.trim(),l=$("cxList").value.trim();
+    if(n.length<5||n.indexOf(" ")<0){$("cxErr").textContent="Escribe tu nombre completo (nombre y apellido).";$("cxName").focus();return}
+    if(!g){$("cxErr").textContent="Escribe tu grupo.";$("cxGroup").focus();return}
+    who={n:n,g:g,l:l,start:new Date()};
+    $("cxReg").hidden=true;
+    const p=$("cxPill");p.hidden=false;p.textContent=n+" · "+g;p.title="Registrado";p.onclick=()=>{if(png)openDone()};
+  });
+  function folio(){const t=Date.now().toString(36).toUpperCase().slice(-5);const r=Math.random().toString(36).slice(2,5).toUpperCase();return "PSI-"+t+"-"+r}
+  function wrap(x,text,maxW){const w=String(text).split(" ");const lines=[];let cur="";w.forEach(word=>{const t=cur?cur+" "+word:word;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=word}else cur=t});if(cur)lines.push(cur);return lines}
+  function draw(lines,code,end){
+    const W=1600,H=1131,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    const D='"Outfit","Inter",Arial,sans-serif',B='"Inter",Arial,sans-serif';
+    x.fillStyle="#FBFAF4";x.fillRect(0,0,W,H);
+    x.strokeStyle="#0A4D2E";x.lineWidth=18;x.strokeRect(36,36,W-72,H-72);
+    x.strokeStyle="#C79A2A";x.lineWidth=4;x.strokeRect(66,66,W-132,H-132);
+    x.fillStyle="#C79A2A";x.fillRect(W/2-90,128,180,6);
+    x.textAlign="center";x.textBaseline="alphabetic";
+    x.fillStyle="#0E6B3F";x.font="600 26px "+B;x.fillText("PSICOLOGÍA · EDUCACIÓN MEDIA SUPERIOR",W/2,186);
+    x.fillStyle="#0A4D2E";x.font="700 70px "+D;x.fillText("Constancia de participación",W/2,272);
+    x.fillStyle="#3C5245";x.font="400 30px "+B;x.fillText("Se hace constar que",W/2,340);
+    let fs=76;x.font="700 "+fs+"px "+D;while(x.measureText(who.n).width>1300&&fs>36){fs-=2;x.font="700 "+fs+"px "+D}
+    x.fillStyle="#14281D";x.fillText(who.n,W/2,428);
+    x.strokeStyle="#C79A2A";x.lineWidth=2;x.beginPath();x.moveTo(W/2-520,452);x.lineTo(W/2+520,452);x.stroke();
+    x.fillStyle="#3C5245";x.font="400 30px "+B;
+    x.fillText("del grupo "+who.g+(who.l?", número de lista "+who.l:"")+", realizó y concluyó el",W/2,506);
+    x.fillStyle="#0A4D2E";x.font="700 44px "+D;
+    let y=566;wrap(x,C.title,1300).slice(0,2).forEach(t=>{x.fillText(t,W/2,y);y+=54});
+    y+=14;
+    if(lines&&lines.length){
+      x.fillStyle="#0E6B3F";x.font="600 24px "+B;x.fillText("RESULTADOS",W/2,y);y+=40;
+      x.fillStyle="#14281D";x.font="400 27px "+B;
+      lines.slice(0,5).forEach(t=>{let s=String(t);while(x.measureText(s).width>1320&&s.length>10)s=s.slice(0,-2);if(s!==String(t))s=s.trim()+"…";x.fillText(s,W/2,y);y+=38});
+    }
+    const f=end.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+", "+end.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false})+" h";
+    const mins=Math.max(1,Math.round((end-who.start)/60000));
+    x.fillStyle="#3C5245";x.font="400 24px "+B;
+    x.fillText("Fecha: "+f+"   ·   Duración: "+mins+" min   ·   Folio: "+code,W/2,H-150);
+    x.fillStyle="#6A7D71";x.font="400 19px "+B;
+    x.fillText("Constancia de práctica generada automáticamente al concluir la actividad. No es un documento oficial de ninguna institución.",W/2,H-104);
+    return c.toDataURL("image/jpeg",0.92);
+  }
+  function slug(s){return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)}
+  let text="";
+  async function build(){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    const end=new Date(),code=folio();let lines=[];try{lines=C.summary()||[]}catch(e){}
+    png=draw(lines,code,end);
+    $("cxImg").src=png;const a=$("cxDl");a.href=png;a.download="Constancia_participacion_"+slug(C.title)+"_"+slug(who.n)+".jpg";
+    text="Constancia · "+C.title+"\n"+who.n+" · Grupo "+who.g+(who.l?" · No. "+who.l:"")+"\n"+lines.join("\n")+"\nFecha: "+end.toLocaleString("es-MX")+" · Folio: "+code;
+    const p=$("cxPill");p.classList.add("ready");p.textContent="Ver mi constancia";p.title="Ver mi constancia";
+  }
+  function openDone(){$("cxMsg").textContent="";$("cxDone").hidden=false;setTimeout(()=>{try{$("cxDl").focus()}catch(e){}},60)}
+  $("cxClose").onclick=()=>{$("cxDone").hidden=true};
+  $("cxCopy").onclick=()=>{const m=$("cxMsg");const fail=()=>m.textContent="No se pudo copiar automáticamente. Usa la imagen de la constancia.";try{navigator.clipboard.writeText(text).then(()=>m.textContent="Resumen copiado.",fail)}catch(e){fail()}};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cxDone").hidden)$("cxDone").hidden=true});
+  setInterval(async()=>{
+    if(!who||shown)return;
+    let ok=false;try{ok=C.done()}catch(e){}
+    if(ok){shown=true;await build();setTimeout(openDone,700)}
+  },700);
+})();
+</script>
+</body>
+</html>

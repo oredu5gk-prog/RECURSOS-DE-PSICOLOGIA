@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de bases biológicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Concepto: práctica por estaciones. Visor/guía a la izquierda, reactivos de caso a la derecha. Verde y dorado como únicos colores institucionales. */
+:root{
+  --bg:#F3F6F3; --surface:#FFFFFF; --ink:#14281D; --muted:#4A6054; --line:#D3DFD6;
+  --green:#0E6B3F; --green-deep:#0A4D2E; --on-green:#FFFFFF;
+  --gold:#C79A2A; --gold-soft:#F5E9C4; --on-gold:#3A2B05;
+  --ok-bg:#DDF3E5; --ok-ink:#0F5A32; --bad-bg:#FBE1E1; --bad-ink:#8E1F1F;
+  --btn-bg:#0E6B3F; --btn-fg:#FFFFFF; --dark-panel:#16241C; --focus:#9A7410;
+  --font-d:"Outfit","Segoe UI",system-ui,sans-serif; --font-b:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --dark-panel:#0A120D; --focus:#E3BC52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1710; --surface:#122319; --ink:#E7F0EA; --muted:#9FB6A7; --line:#24392C;
+  --green:#3FB77A; --green-deep:#0A3A23; --on-green:#F2FAF5;
+  --gold:#E3BC52; --gold-soft:#3A3114; --on-gold:#F6E7B3;
+  --ok-bg:#12382A; --ok-ink:#9EE6BE; --bad-bg:#431A1A; --bad-ink:#F5B5B5;
+  --btn-bg:#3FB77A; --btn-fg:#06150C; --dark-panel:#0A120D; --focus:#E3BC52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font-b)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--green-deep)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+.top{background:var(--green-deep);color:var(--on-green);border-bottom:5px solid var(--gold)}
+.top .wrap{padding-block:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font:700 clamp(22px,4vw,30px)/1.15 var(--font-d);margin:0}
+.top p{margin:2px 0 0;font-size:15px;opacity:.9}
+.stats{display:flex;gap:20px;background:rgba(0,0,0,.25);border:1px solid var(--gold);border-radius:10px;padding:8px 16px}
+.stats div{text-align:center}
+.stats b{display:block;font:700 18px/1.2 var(--font-d);color:var(--gold)}
+.stats span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+
+main{padding-block:28px 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card>header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2{font:600 19px/1.3 var(--font-d);margin:0}
+.badge{font:600 12.5px/1 var(--font-b);padding:7px 11px;border-radius:20px;background:var(--gold-soft);color:var(--on-gold)}
+.pad{padding:20px}
+.lead{color:var(--muted);margin:6px 0 0}
+
+/* registro */
+.reg{max-width:580px;margin:12px auto}
+.note{background:var(--gold-soft);color:var(--on-gold);border-left:4px solid var(--gold);padding:12px 14px;border-radius:0 8px 8px 0;font-size:15.5px;margin:0 0 18px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.fld{margin:0 0 16px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+input[type=text]:focus{border-color:var(--green);outline:none}
+.err{display:none;background:var(--bad-bg);color:var(--bad-ink);padding:10px 14px;border-radius:8px;margin:0 0 14px;font-weight:600;font-size:15px}
+.btn{font:600 16px/1 var(--font-b);border:0;border-radius:9px;padding:13px 20px;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg);text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:var(--gold);color:#2B2100}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.full{width:100%}
+
+/* pestañas */
+.tabs{background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+.tab{flex:0 0 auto;font:600 15.5px/1.2 var(--font-b);padding:12px 16px;border:0;background:transparent;color:var(--muted);border-radius:10px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--green);color:var(--on-green);box-shadow:inset 0 -3px 0 var(--gold)}
+.tab.done::after{content:" ✓"}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.viewer{background:var(--dark-panel);color:#E7F0EA;padding:30px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:260px;justify-content:center}
+.viewer h3{font:600 20px/1.3 var(--font-d);margin:0}
+.viewer p{margin:0;max-width:44ch;opacity:.9;font-size:15.5px}
+.how{padding:14px 20px;background:var(--gold-soft);color:var(--on-gold);font-size:15px}
+.look{padding:16px 20px}
+.look b{font:600 15px/1 var(--font-d)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{font-size:14px;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--bg)}
+
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin:0 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .35s}
+.case{border-left:4px solid var(--gold);background:var(--bg);padding:14px 16px;border-radius:0 9px 9px 0;margin:0 0 16px}
+.case small{display:block;font:600 12px/1 var(--font-b);letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+.case p{margin:0}
+.case .q{margin-top:10px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{font:600 16px/1.3 var(--font-b);text-align:left;padding:14px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt.ok{border-color:var(--ok-ink);background:var(--ok-bg);color:var(--ok-ink)}
+.opt.bad{border-color:var(--bad-ink);background:var(--bad-bg);color:var(--bad-ink)}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:15.5px}
+.fb.ok{display:block;background:var(--ok-bg);color:var(--ok-ink)}
+.fb.bad{display:block;background:var(--bad-bg);color:var(--bad-ink)}
+.row{display:flex;justify-content:flex-end;gap:12px;margin-top:16px;flex-wrap:wrap}
+.sum{text-align:center;padding:28px 12px}
+.sum h3{font:700 24px/1.2 var(--font-d);margin:0 0 6px;color:var(--green)}
+
+/* resultados */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.m{border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:12px;text-align:center;background:var(--bg)}
+.m b{display:block;font:700 26px/1.2 var(--font-d);color:var(--green)}
+.m span{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.diag{border-left:5px solid var(--green);background:var(--bg);border-radius:0 10px 10px 0;padding:16px 18px;margin:16px 0}
+.diag h3{font:600 19px/1.3 var(--font-d);margin:0 0 8px;color:var(--green)}
+.diag ul{margin:6px 0 0;padding-left:1.2em}.diag li{margin:5px 0}
+.cert{margin-top:22px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:18px}
+.cert img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:12px 0}
+.hint{color:var(--muted);font-size:14.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div>
+    <h1>Laboratorio de bases biológicas de la conducta</h1>
+    <p>Psicología · Práctica de laboratorio 3D</p>
+  </div>
+  <div class="stats" id="stats" hidden>
+    <div><b id="sName">Estudiante</b><span id="sGroup">Grupo</span></div>
+    <div><b id="sScore">0 / 13</b><span>Aciertos</span></div>
+    <div><b id="sAcc">100%</b><span>Precisión</span></div>
+  </div>
+</div></header>
+
+<!-- REGISTRO -->
+<main class="wrap" id="scrReg">
+  <div class="card reg">
+    <header><h2>Registro de la práctica</h2></header>
+    <div class="pad">
+      <p class="note"><b>Antes de empezar:</b> escribe tu nombre y grupo como quieres que aparezcan en tu constancia. Harás dos estaciones, Encéfalo (8 reactivos) y Neurona (5 reactivos), y al final verás tus resultados y podrás guardar un comprobante.</p>
+      <div class="err" id="regErr" role="alert">Escribe tu nombre completo y tu grupo para continuar.</div>
+      <div class="fld"><label for="inName">Nombre completo</label><input type="text" id="inName" autocomplete="off" placeholder="Apellido paterno, materno y nombre(s)"></div>
+      <div class="fld"><label for="inGroup">Grupo</label><input type="text" id="inGroup" autocomplete="off" placeholder="Ej. 501"></div>
+      <button type="button" class="btn full" id="btnStart">Iniciar práctica</button>
+      <p class="hint" style="margin:12px 0 0">Tus datos solo se usan en esta pantalla para tu constancia. No se envían a ninguna parte.</p>
+    </div>
+  </div>
+</main>
+
+<!-- LABORATORIO -->
+<div id="scrLab" hidden>
+  <nav class="tabs" aria-label="Estaciones"><div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="tabCerebro" data-k="cerebro">Estación 1 · Encéfalo (8)</button>
+    <button class="tab" role="tab" id="tabNeurona" data-k="neurona">Estación 2 · Neurona (5)</button>
+  </div></nav>
+  <main class="wrap">
+    <div class="grid">
+      <section class="card" aria-labelledby="vTitle">
+        <header><h2 id="vTitle">Modelo 3D</h2><span class="badge">Modelo interactivo</span></header>
+        <div class="viewer">
+          <h3 id="vH"></h3>
+          <p id="vP"></p>
+          <a class="btn alt" id="vLink" href="#" target="_blank" rel="noopener">Abrir modelo 3D en una pestaña nueva</a>
+          <p style="font-size:14px;opacity:.75">Regresa a esta pestaña para contestar. Tu avance se conserva.</p>
+        </div>
+        <div class="how"><b>Cómo usarlo:</b> arrastra para girar, usa la rueda o pellizca para acercar, y observa cada parte antes de responder.</div>
+        <div class="look"><b>Qué buscar</b><div class="chips" id="vChips"></div></div>
+      </section>
+      <section class="card" aria-live="polite">
+        <header><h2>Análisis de caso</h2><span class="badge" id="qCount">Reactivo 1 de 8</span></header>
+        <div class="pad" id="qArea"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- RESULTADOS -->
+<main class="wrap" id="scrRes" hidden>
+  <div class="card">
+    <header><h2>Resultados de tu práctica</h2><span class="badge" id="rWho"></span></header>
+    <div class="pad">
+      <div class="metrics" id="rMetrics"></div>
+      <div id="rDiag"></div>
+      <div class="cert">
+        <h3 style="font:600 19px var(--font-d);margin:0">Constancia de participación</h3>
+        <p class="hint" style="margin:6px 0 0">Guarda la imagen (clic derecho o mantén presionada y elige guardar) o toma una captura de pantalla. Envíala por Teams a tu docente.</p>
+        <img id="certImg" alt="Constancia de participación con tu nombre, grupo, fecha y resultados">
+        <div class="row" style="justify-content:center"><a class="btn" id="btnDl" href="#" style="text-decoration:none">Descargar constancia (JPG)</a><button class="btn ghost" id="btnCopy" type="button">Copiar mi resultado</button><button class="btn ghost" id="btnBack" type="button">Revisar estaciones</button></div>
+        <p class="hint" id="copyMsg" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- Contenido: la primera opción de cada reactivo es la correcta; el orden se mezcla al mostrarlo ---- */
+const ST={
+ cerebro:{
+  nombre:"Encéfalo", url:"https://sketchfab.com/models/f69abcb4530444bc99c67e7cb91a0a9a/embed",
+  vh:"Visor anatómico: lóbulos del cerebro", vp:"Gira el modelo y localiza cada lóbulo y cada estructura antes de resolver los casos.",
+  mira:["Lóbulo frontal","Lóbulo parietal","Lóbulo temporal","Lóbulo occipital","Cerebelo"],
+  items:[
+   {tema:"Lóbulo frontal",caso:"Tras un accidente en el que una barra de metal dañó la parte delantera de su cerebro, Phineas Gage conservó el habla y la memoria, pero se volvió impulsivo y le costaba planear.",q:"¿Qué lóbulo se dañó principalmente?",o:["Frontal","Occipital","Temporal","Parietal"],w:"El lóbulo frontal participa en la planeación, el control de impulsos y la toma de decisiones."},
+   {tema:"Lóbulo occipital",caso:"Marina recibe un golpe en la parte de atrás de la cabeza. Sus ojos están sanos, pero ve manchas y pierde parte de su campo visual.",q:"¿Qué lóbulo procesa principalmente la información visual?",o:["Occipital","Frontal","Parietal","Temporal"],w:"El lóbulo occipital, en la parte posterior, recibe y procesa lo que vemos."},
+   {tema:"Lóbulo temporal",caso:"Luis se golpeó un costado de la cabeza. Oye bien, pero le cuesta entender lo que le dicen y reconocer sonidos.",q:"¿Qué lóbulo participa en la audición y en la comprensión del lenguaje?",o:["Temporal","Occipital","Frontal","Parietal"],w:"El lóbulo temporal procesa los sonidos y contiene áreas ligadas a la comprensión del lenguaje."},
+   {tema:"Lóbulo parietal",caso:"Después de una lesión en la parte superior y media de la cabeza, Ana percibe con dificultad el tacto y la temperatura de un lado del cuerpo.",q:"¿Qué lóbulo integra la información del tacto y la posición del cuerpo?",o:["Parietal","Temporal","Occipital","Frontal"],w:"El lóbulo parietal procesa sensaciones del cuerpo como tacto, presión y temperatura."},
+   {tema:"Hipocampo",caso:"Un paciente conserva sus recuerdos antiguos, pero no puede formar recuerdos nuevos de lo que vive cada día.",q:"¿Qué estructura es clave para formar nuevos recuerdos?",o:["Hipocampo","Cerebelo","Bulbo raquídeo","Lóbulo occipital"],w:"El hipocampo es esencial para formar y consolidar recuerdos nuevos."},
+   {tema:"Amígdala",caso:"Al encontrar una serpiente en el camino, Sofía siente miedo y su corazón se acelera antes de pensar.",q:"¿Qué estructura se relaciona con las reacciones emocionales como el miedo?",o:["Amígdala","Cerebelo","Lóbulo parietal","Bulbo raquídeo"],w:"La amígdala interviene en las reacciones emocionales, sobre todo el miedo."},
+   {tema:"Cerebelo",caso:"Tras una lesión en la parte posterior e inferior del cerebro, Jorge entiende todo y mueve sus músculos, pero camina con torpeza y pierde el equilibrio.",q:"¿Qué estructura coordina el movimiento y el equilibrio?",o:["Cerebelo","Hipocampo","Amígdala","Lóbulo temporal"],w:"El cerebelo coordina movimientos precisos y ayuda al equilibrio."},
+   {tema:"Áreas del lenguaje",caso:"Rosa entiende todo lo que le dicen, pero al intentar hablar le salen pocas palabras y con mucho esfuerzo.",q:"¿Qué área, ubicada en el lóbulo frontal, se asocia con producir el lenguaje?",o:["Área de Broca","Área de Wernicke","Corteza visual","Cerebelo"],w:"El área de Broca se asocia con producir lenguaje; la de Wernicke (lóbulo temporal) con comprenderlo."}
+  ]},
+ neurona:{
+  nombre:"Neurona", url:"https://sketchfab.com/models/26ddc115b4ab4ac4ab8b48c8fc52c66e/embed",
+  vh:"Visor anatómico: estructura de la neurona", vp:"Gira el modelo e identifica las partes de la neurona antes de contestar.",
+  mira:["Dendritas","Cuerpo celular (soma)","Axón","Vaina de mielina","Terminales del axón"],
+  items:[
+   {tema:"Dendritas",caso:"Durante una clase, tus neuronas reciben mensajes de muchas otras neuronas.",q:"¿Qué parte de la neurona recibe esas señales?",o:["Dendritas","Axón","Vaina de mielina","Botones terminales"],w:"Las dendritas son ramificaciones que reciben señales de otras neuronas."},
+   {tema:"Axón",caso:"Un impulso nervioso debe viajar desde el cuerpo de la neurona hasta otra célula.",q:"¿Por qué prolongación viaja el impulso?",o:["Axón","Dendritas","Soma","Sinapsis"],w:"El axón conduce el impulso lejos del cuerpo celular."},
+   {tema:"Vaina de mielina",caso:"Algunas neuronas están cubiertas por una capa de grasa que hace que el impulso viaje más rápido.",q:"¿Cómo se llama esa cubierta?",o:["Vaina de mielina","Núcleo","Dendritas","Neurotransmisor"],w:"La mielina aísla el axón y acelera la conducción del impulso."},
+   {tema:"Sinapsis",caso:"Dos neuronas no se tocan del todo: entre ellas hay un diminuto espacio donde pasa la señal de una a otra.",q:"¿Cómo se llama el punto de comunicación entre dos neuronas?",o:["Sinapsis","Soma","Axón","Mielina"],w:"La sinapsis es la unión donde una neurona comunica su señal a la siguiente."},
+   {tema:"Neurotransmisores",caso:"En la sinapsis, la neurona que envía el mensaje libera sustancias químicas que cruzan hacia la siguiente neurona.",q:"¿Cómo se llaman esas sustancias?",o:["Neurotransmisores","Vaina de mielina","Dendritas","Núcleo"],w:"Los neurotransmisores son mensajeros químicos que cruzan la sinapsis."}
+  ]}
+};
+const TOTAL=13;
+const S={user:null,t0:0,t1:0,cur:"cerebro",st:{cerebro:{i:0,ok:0,done:false,miss:[],ans:false},neurona:{i:0,ok:0,done:false,miss:[],ans:false}}};
+const shown={}; // opciones mezcladas por estación e índice
+
+function show(id){["scrReg","scrLab","scrRes"].forEach(x=>$("#"+x).hidden=x!==id);window.scrollTo({top:0})}
+function updStats(){
+  const ok=S.st.cerebro.ok+S.st.neurona.ok;
+  const ans=S.st.cerebro.i+S.st.neurona.i;
+  $("#sScore").textContent=ok+" / "+TOTAL;
+  $("#sAcc").textContent=ans?Math.round(ok*100/ans)+"%":"100%";
+}
+
+/* registro */
+$("#btnStart").onclick=()=>{
+  const n=$("#inName").value.trim(),g=$("#inGroup").value.trim();
+  if(n.length<3||!g){$("#regErr").style.display="block";return}
+  $("#regErr").style.display="none";
+  S.user={n,g};S.t0=Date.now();
+  $("#sName").textContent=n.length>22?n.slice(0,21)+"…":n;
+  $("#sGroup").textContent="Grupo "+g;
+  $("#stats").hidden=false;
+  updStats();show("scrLab");go("cerebro");
+};
+["inName","inGroup"].forEach(id=>$("#"+id).addEventListener("keydown",e=>{if(e.key==="Enter")$("#btnStart").click()}));
+
+/* estaciones */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.k));
+function go(k){
+  S.cur=k;const c=ST[k];
+  document.querySelectorAll(".tab").forEach(b=>{b.setAttribute("aria-selected",b.dataset.k===k?"true":"false");b.classList.toggle("done",S.st[b.dataset.k].done)});
+  $("#vH").textContent=c.vh;$("#vP").textContent=c.vp;$("#vLink").href=c.url;
+  $("#vChips").innerHTML=c.mira.map(x=>"<span>"+x+"</span>").join("");
+  render();
+}
+function render(){
+  const k=S.cur,c=ST[k],s=S.st[k],area=$("#qArea");
+  const n=c.items.length;
+  $("#qCount").textContent=s.done?"Estación completa":"Reactivo "+(s.i+1)+" de "+n;
+  if(s.done){return summary()}
+  const it=c.items[s.i];
+  const key=k+s.i;if(!shown[key])shown[key]=shuffle(it.o);
+  area.innerHTML="";
+  const bar=document.createElement("div");bar.className="bar";bar.innerHTML="<i></i>";bar.firstChild.style.width=(s.i*100/n)+"%";
+  const cs=document.createElement("div");cs.className="case";
+  const sm=document.createElement("small");sm.textContent="Caso";
+  const p1=document.createElement("p");p1.textContent=it.caso;
+  const p2=document.createElement("p");p2.className="q";p2.textContent=it.q;
+  cs.append(sm,p1,p2);
+  const og=document.createElement("div");og.className="opts";
+  shown[key].forEach(t=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=t;b.dataset.ok=t===it.o[0]?"1":"0";
+    b.onclick=()=>answer(b,it);og.appendChild(b)});
+  const fb=document.createElement("div");fb.className="fb";fb.id="fb";fb.setAttribute("role","status");
+  const row=document.createElement("div");row.className="row";
+  const nx=document.createElement("button");nx.type="button";nx.className="btn";nx.id="btnNext";nx.disabled=true;
+  nx.textContent=s.i===n-1?"Finalizar estación":"Siguiente reactivo";nx.onclick=next;row.appendChild(nx);
+  area.append(bar,cs,og,fb,row);s.ans=false;
+}
+function answer(b,it){
+  const s=S.st[S.cur];if(s.ans)return;s.ans=true;
+  const good=b.dataset.ok==="1";
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});
+  const fb=$("#fb");
+  if(good){s.ok++;fb.className="fb ok";fb.textContent="Correcto. "+it.w}
+  else{b.classList.add("bad");s.miss.push(it.tema);fb.className="fb bad";fb.textContent="No es esa. "+it.w}
+  $("#btnNext").disabled=false;
+  const tmp=s.i;s.i++;updStats();s.i=tmp; // el avance se cuenta ya, el índice se mueve en "next"
+}
+function next(){
+  const k=S.cur,c=ST[k],s=S.st[k];
+  s.i++;
+  if(s.i>=c.items.length){s.done=true;S.t1=Date.now()}
+  go(k);
+}
+function summary(){
+  const k=S.cur,c=ST[k],s=S.st[k],other=k==="cerebro"?"neurona":"cerebro";
+  const both=S.st.cerebro.done&&S.st.neurona.done;
+  const area=$("#qArea");area.innerHTML="";
+  const d=document.createElement("div");d.className="sum";
+  const h=document.createElement("h3");h.textContent="Estación completa: "+c.nombre;
+  const p=document.createElement("p");p.textContent="Acertaste "+s.ok+" de "+c.items.length+" reactivos.";
+  const r=document.createElement("div");r.className="row";r.style.justifyContent="center";
+  const b=document.createElement("button");b.type="button";b.className="btn";
+  if(both){b.textContent="Ver mis resultados";b.onclick=results}
+  else{b.textContent="Ir a la Estación "+(other==="cerebro"?"1 · Encéfalo":"2 · Neurona");b.onclick=()=>go(other)}
+  r.appendChild(b);d.append(h,p,r);area.appendChild(d);
+}
+
+/* resultados */
+function fmt(ms){const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function results(){
+  const ok=S.st.cerebro.ok+S.st.neurona.ok,acc=Math.round(ok*100/TOTAL),time=fmt(S.t1-S.t0);
+  show("scrRes");
+  $("#rWho").textContent=S.user.n.length>28?S.user.n.slice(0,27)+"…":S.user.n;
+  $("#rMetrics").innerHTML=[[ok+" / "+TOTAL,"Aciertos"],[acc+"%","Precisión"],[S.st.cerebro.ok+" / 8","Encéfalo"],[S.st.neurona.ok+" / 5","Neurona"],[time,"Tiempo"]].map(a=>"<div class='m'><b>"+a[0]+"</b><span>"+a[1]+"</span></div>").join("");
+  const miss=[...S.st.cerebro.miss,...S.st.neurona.miss];
+  const dg=document.createElement("div");dg.className="diag";
+  const h=document.createElement("h3");
+  h.textContent=acc>=85?"Muy buen dominio":acc>=60?"Buen avance, con puntos por reforzar":"Conviene repasar antes de seguir";
+  dg.appendChild(h);
+  const ul=document.createElement("ul");
+  const li=t=>{const x=document.createElement("li");x.textContent=t;ul.appendChild(x)};
+  if(miss.length){li("Repasa estos temas: "+miss.join(", ")+".")}else{li("No fallaste ningún reactivo. Prueba explicar cada estructura con tus palabras.")}
+  li("Práctica de recuperación: cierra tus apuntes y escribe qué hace cada estructura; después compara.");
+  li("Elaboración: relaciona cada estructura con un caso de tu vida diaria (por ejemplo, el cerebelo cuando andas en bici).");
+  li("Repaso espaciado: vuelve a revisar este tema mañana y en tres días, no todo de una vez.");
+  dg.appendChild(ul);$("#rDiag").replaceChildren(dg);
+  {const u=cert(ok,acc,time);$("#certImg").src=u;const a=$("#btnDl");a.href=u;a.download="Constancia_participacion_bases_biologicas_"+String($("#inName").value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)+".jpg";}
+  $("#copyMsg").textContent="";
+}
+function cert(ok,acc,time){
+  const c=document.createElement("canvas");c.width=1400;c.height=900;const x=c.getContext("2d");
+  x.fillStyle="#FFFFFF";x.fillRect(0,0,1400,900);
+  x.fillStyle="#0A4D2E";x.fillRect(0,0,1400,18);x.fillRect(0,882,1400,18);
+  x.fillStyle="#C79A2A";x.fillRect(0,18,1400,8);x.fillRect(0,874,1400,8);
+  x.strokeStyle="#C79A2A";x.lineWidth=3;x.strokeRect(50,60,1300,780);
+  x.textAlign="center";x.fillStyle="#0A4D2E";x.font="700 54px Outfit,Segoe UI,Arial,sans-serif";
+  x.fillText("Constancia de participación",700,170);
+  x.font="500 28px Inter,Segoe UI,Arial,sans-serif";x.fillStyle="#4A6054";
+  x.fillText("Laboratorio de bases biológicas de la conducta · Psicología",700,220);
+  x.fillStyle="#14281D";x.font="500 26px Inter,Segoe UI,Arial,sans-serif";x.fillText("Se registra la participación de",700,320);
+  let fs=60;x.font="700 "+fs+"px Outfit,Segoe UI,Arial,sans-serif";
+  while(x.measureText(S.user.n).width>1160&&fs>26){fs-=2;x.font="700 "+fs+"px Outfit,Segoe UI,Arial,sans-serif"}
+  x.fillStyle="#0A4D2E";x.fillText(S.user.n,700,395);
+  x.fillStyle="#C79A2A";x.fillRect(300,425,800,4);
+  x.fillStyle="#14281D";x.font="600 30px Inter,Segoe UI,Arial,sans-serif";
+  x.fillText("Grupo "+S.user.g,700,490);
+  const d=new Date(S.t1||Date.now());
+  const f=d.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  x.font="500 26px Inter,Segoe UI,Arial,sans-serif";x.fillStyle="#4A6054";x.fillText(f,700,540);
+  const cols=[[ok+" / "+TOTAL,"Aciertos"],[acc+"%","Precisión"],[time,"Tiempo"]];
+  cols.forEach((a,i)=>{const cx=330+i*370;x.fillStyle="#0A4D2E";x.font="700 58px Outfit,Segoe UI,Arial,sans-serif";x.fillText(a[0],cx,675);x.fillStyle="#4A6054";x.font="500 24px Inter,Segoe UI,Arial,sans-serif";x.fillText(a[1].toUpperCase(),cx,715)});
+  x.font="400 21px Inter,Segoe UI,Arial,sans-serif";x.fillStyle="#4A6054";
+  x.fillText("Constancia de participación en una práctica de aula. No es un documento oficial de ninguna institución.",700,805);
+  return c.toDataURL("image/jpeg",0.92);
+}
+$("#btnBack").onclick=()=>{show("scrLab");go(S.cur)};
+$("#btnCopy").onclick=()=>{
+  const ok=S.st.cerebro.ok+S.st.neurona.ok;
+  const txt="Laboratorio de bases biológicas de la conducta · "+S.user.n+" · Grupo "+S.user.g+" · Aciertos: "+ok+"/"+TOTAL+" (Encéfalo "+S.st.cerebro.ok+"/8, Neurona "+S.st.neurona.ok+"/5) · Tiempo: "+fmt(S.t1-S.t0);
+  const done=m=>$("#copyMsg").textContent=m;
+  try{navigator.clipboard.writeText(txt).then(()=>done("Copiado. Pégalo en tu mensaje de Teams."),()=>done(txt))}catch(e){done(txt)}
+};
+</script>
+</body>
+</html>

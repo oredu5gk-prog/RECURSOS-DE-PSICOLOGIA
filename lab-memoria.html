@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de memoria interactivo</title>
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+:root{color-scheme:dark;--bg:#070b1a;--panel:#0f1830cc;--line:#25376b;--cy:#3de0ff;--mg:#ff5fd2;--yl:#ffd166;--gr:#5af2a5;--tx:#e8eeff;--mu:#9fb0dd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:#070b1a;background-image:radial-gradient(1200px 700px at 70% -10%,#16225a 0,#070b1a 60%);color:var(--tx);font:20px/1.55 "Segoe UI",system-ui,Arial,sans-serif;min-height:100vh}
+#net{position:fixed;inset:0;z-index:0;pointer-events:none}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#070b1aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) 0;font-weight:700;letter-spacing:.5px}
+.brand small{color:var(--mu);font-weight:400}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 12px;align-items:center}
+nav button{flex:0 0 auto;position:relative;border:1px solid var(--line);background:#0c1430;color:var(--tx);font:inherit;font-size:16px;padding:8px 16px;border-radius:30px;cursor:pointer;transition:.25s}
+nav button:not(:last-child)::after{content:"";position:absolute;right:-8px;top:50%;width:8px;height:2px;background:var(--line)}
+nav button:hover{border-color:var(--cy);box-shadow:0 0 14px #3de0ff55}
+nav button.on{background:linear-gradient(90deg,#1d6fff,#a24bff);border-color:transparent;box-shadow:0 0 18px #7a5cff99}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+section{display:none;animation:in .5s ease}
+section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.7rem;margin:.2em 0 .4em;color:var(--cy)}
+h3{font-size:1.15rem;margin:1.2em 0 .4em;color:var(--yl)}
+p{margin:.5em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:16px 0;backdrop-filter:blur(4px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tag{display:inline-block;font-size:.8rem;padding:2px 12px;border-radius:20px;background:#1b2a5e;color:var(--cy);border:1px solid #2e4aa3;margin-right:6px}
+.goal{border-left:4px solid var(--mg);padding-left:14px;color:#ffd7f3}
+ol,ul{padding-left:1.3em}
+li{margin:.3em 0}
+button.act,.btn{font:inherit;font-size:17px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;color:#06101f;background:linear-gradient(90deg,var(--cy),var(--gr));font-weight:700;transition:.2s}
+button.act:hover{transform:translateY(-2px);box-shadow:0 6px 18px #3de0ff55}
+button.alt{background:linear-gradient(90deg,var(--mg),var(--yl))}
+.stage{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:3rem;font-weight:800;border:1px dashed #3a55a8;border-radius:16px;margin:12px 0;padding:12px;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px var(--cy)}
+.stage.pop{animation:pop .35s}
+@keyframes pop{from{transform:scale(.8);opacity:.2}to{transform:scale(1);opacity:1}}
+.stage.sm{font-size:1.4rem;font-weight:600;letter-spacing:0}
+.sp{display:grid;grid-template-columns:repeat(4,70px);gap:8px;justify-content:center}
+.sp div{background:#101f4a;border:1px solid #2e4aa3;border-radius:10px;font-size:2rem;height:64px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{background:#142355;color:var(--cy)}
+td input,td select{width:100%;min-width:60px;background:#0a1330;color:var(--tx);border:1px solid #2a3d7c;border-radius:6px;padding:6px;font:inherit;font-size:16px;text-align:center}
+tfoot td{background:#101c47;font-weight:700;color:var(--yl)}
+.hint{color:var(--mu);font-size:.9rem}
+.warn{border-left:4px solid var(--yl);background:#2a2410aa;padding:10px 14px;border-radius:8px;font-size:.95rem}
+.ok{color:var(--gr)} .bad{color:#ff7b8a}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+svg text{font-family:inherit}
+.brain-info{min-height:80px}
+.hot{cursor:pointer;transition:.2s}
+.hot:hover{filter:drop-shadow(0 0 8px #fff)}
+.tdoc{display:none}
+body.doc .tdoc{display:block}
+.chartbox{background:#0a1330;border:1px solid var(--line);border-radius:14px;padding:8px}
+@media(max-width:640px){body{font-size:18px}h1{font-size:1.8rem}.stage{font-size:2.2rem}.sp{grid-template-columns:repeat(4,56px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#net,header{display:none}body{background:#fff;color:#000}.card{border:1px solid #999}h1,h2{color:#000;-webkit-text-fill-color:#000}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:#070b1a}
+</style>
+<canvas id="net"></canvas>
+<header>
+  <div class="brand">🧠 Laboratorio de memoria <small>· Psicología · Prepa 5 UAEMéx</small></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<!-- INICIO -->
+<section id="inicio" class="on">
+  <h1>¿Cómo guarda tu cerebro lo que vives?</h1>
+  <p>En este laboratorio vas a medir tu propia memoria con cinco experimentos. Cada dato es un pedacito de ciencia hecho por ti.</p>
+  <div class="card">
+    <svg viewBox="0 0 760 420" width="100%" role="img" aria-label="Cerebro con zonas relacionadas con la memoria">
+      <defs>
+        <radialGradient id="g1"><stop offset="0" stop-color="#2b3d8f"/><stop offset="1" stop-color="#121c4d"/></radialGradient>
+      </defs>
+      <path d="M130 230c-30-60 0-130 70-150 40-35 110-40 150-10 50-20 120 0 140 55 50 20 70 80 40 125-20 30-60 40-95 30-30 30-90 40-130 15-40 20-100 10-125-25-25 0-45-15-50-40z" fill="url(#g1)" stroke="#5b7bff" stroke-width="3"/>
+      <path d="M250 110c20 30 10 60-15 80M360 90c-10 40 20 60 50 70M480 110c-20 30-10 70 20 90M200 200c30 10 60 0 80-20M420 220c30 20 70 15 95-5" fill="none" stroke="#3a4fb0" stroke-width="3" stroke-linecap="round"/>
+      <path d="M480 290c40 0 85 10 95 40 5 25-25 45-60 40-35-5-55-25-50-50z" fill="#3a2169" stroke="#b07bff" stroke-width="3"/>
+      <path d="M545 300l30 20M520 310l40 20M505 330l50 20" stroke="#7d58c4" stroke-width="2"/>
+      <path d="M400 255c-5 40-5 80 0 120 8 14 30 14 36 0-5-40-5-80-10-120z" fill="#1c2a6e" stroke="#5b7bff" stroke-width="3"/>
+      <g class="hot" data-i="0"><circle cx="230" cy="125" r="34" fill="#ff5fd2" opacity=".85"/><text x="230" y="130" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Prefrontal</text></g>
+      <g class="hot" data-i="1"><ellipse cx="400" cy="235" rx="52" ry="22" fill="#3de0ff" opacity=".9"/><text x="400" y="241" text-anchor="middle" fill="#04101f" font-size="15" font-weight="700">Hipocampo</text></g>
+      <g class="hot" data-i="2"><circle cx="350" cy="275" r="22" fill="#ffd166" opacity=".95"/><text x="350" y="280" text-anchor="middle" fill="#2a1d00" font-size="12" font-weight="700">Amígdala</text></g>
+      <g class="hot" data-i="3"><circle cx="528" cy="325" r="38" fill="#5af2a5" opacity=".85"/><text x="528" y="330" text-anchor="middle" fill="#052313" font-size="14" font-weight="700">Cerebelo</text></g>
+      <g class="hot" data-i="4"><circle cx="600" cy="205" r="32" fill="#ff8a5a" opacity=".9"/><text x="600" y="210" text-anchor="middle" fill="#2a0d00" font-size="13" font-weight="700">Sensorial</text></g>
+    </svg>
+    <p class="hint">Dibujo esquemático (no está a escala). Toca una zona.</p>
+    <div class="brain-info card" id="binfo">👆 Toca una zona del cerebro para saber qué tiene que ver con la memoria.</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>🔁 Los tres procesos</h3><p><b>Codificar:</b> convertir lo que percibes en algo que se pueda guardar.<br><b>Almacenar:</b> mantenerlo.<br><b>Recuperar:</b> sacarlo cuando lo necesitas.</p></div>
+    <div class="card"><h3>🗂️ Tres tipos</h3><p><b>Sensorial</b> (instantes) → <b>corto plazo</b> (segundos) → <b>largo plazo</b> (minutos a años).</p></div>
+    <div class="card"><h3>🕳️ El olvido</h3><p>Se olvida por falta de atención, por el paso del tiempo, por interferencia o por falta de pistas. Y se puede mejorar.</p></div>
+  </div>
+  <div class="card">
+    <h3>Reglas del laboratorio</h3>
+    <ul>
+      <li>Trabajan en equipo de 5 o 6, con roles: <b>Aplicador</b>, <b>Cronometrista</b>, <b>Registrador</b> y <b>Participantes</b>.</li>
+      <li>Participar es voluntario. <b>Esto no mide tu inteligencia.</b></li>
+      <li>No se califican los aciertos: se califica cómo razonas y que registres tus datos con honestidad.</li>
+      <li>Son grupos pequeños, así que los resultados son <b>tendencias</b>, no verdades absolutas.</li>
+    </ul>
+    <p class="hint">Sesión 1: Prácticas 1, 2, 3 y parte de la 4. Sesión 2: final de la 4, Práctica 5 y análisis.</p>
+  </div>
+</section>
+
+<!-- MARCO -->
+<section id="marco">
+  <h1>Marco breve</h1>
+  <h2>2.1.4 Procesos</h2>
+  <table>
+    <tr><th>Proceso</th><th>Qué hace</th><th>Ejemplo</th></tr>
+    <tr><td><b>Codificación</b></td><td>Convierte lo percibido en una forma guardable: visual, acústica o semántica</td><td>Relacionar un nombre nuevo con alguien que ya conoces</td></tr>
+    <tr><td><b>Almacenamiento</b></td><td>Mantiene la información en el tiempo</td><td>Saber tu dirección después de años</td></tr>
+    <tr><td><b>Recuperación</b></td><td>Trae el dato de vuelta, con o sin pistas</td><td>Decir el nombre de alguien al verlo</td></tr>
+  </table>
+  <h2>2.1.5 Tipos de memoria</h2>
+  <table>
+    <tr><th>Tipo</th><th>Dura</th><th>Capacidad</th><th>Ejemplo</th></tr>
+    <tr><td><b>Sensorial</b></td><td>Fracciones de segundo a pocos segundos</td><td>Grande, pero se pierde rápido</td><td>La estela de una luz al moverla en la oscuridad</td></tr>
+    <tr><td><b>Corto plazo</b></td><td>Unos segundos si no repasas</td><td>Muy limitada (Miller: 7 ± 2; hoy se estima cerca de 4 bloques)</td><td>Retener un teléfono mientras lo marcas</td></tr>
+    <tr><td><b>Largo plazo</b></td><td>Minutos a toda la vida</td><td>Muy grande</td><td>Tu nombre, recuerdos de la infancia</td></tr>
+  </table>
+  <p>La <b>memoria de trabajo</b> (Baddeley y Hitch) es el corto plazo que además <i>manipula</i> la información. El largo plazo se divide en <b>explícita</b> (episódica y semántica) e <b>implícita</b> (habilidades y hábitos).</p>
+  <h2>2.1.6 Olvido y estrategias</h2>
+  <div class="grid">
+    <div class="card"><h3>Causas del olvido</h3><ul>
+      <li><b>Falta de codificación:</b> nunca le pusiste atención.</li>
+      <li><b>Decaimiento:</b> sin uso, se debilita (Ebbinghaus: se pierde más al inicio).</li>
+      <li><b>Interferencia:</b> otro aprendizaje estorba (retroactiva o proactiva).</li>
+      <li><b>Fallo de recuperación:</b> está guardado, faltan pistas (Tulving).</li></ul></div>
+    <div class="card"><h3>Estrategias</h3><ul>
+      <li>Repaso espaciado</li><li>Práctica de recuperación (autoevaluarte)</li><li>Elaborar: explicar con tus palabras</li><li>Organizar: bloques, mapas</li><li>Mnemotecnias, método de los lugares</li><li>Atención y sueño</li></ul></div>
+  </div>
+  <div class="card">
+    <h3>Una neurona, un recuerdo</h3>
+    <svg viewBox="0 0 760 220" width="100%" role="img" aria-label="Neurona con dendritas, soma, axón y sinapsis">
+      <g stroke="#7aa2ff" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M120 110L60 50M120 110L50 100M120 110L60 170M120 110L90 195M95 80L80 30M60 50L30 30M50 100L20 90"/>
+      </g>
+      <circle cx="135" cy="110" r="32" fill="#2b3d8f" stroke="#3de0ff" stroke-width="3"/>
+      <circle cx="140" cy="110" r="10" fill="#ff5fd2"/>
+      <line x1="167" y1="110" x2="520" y2="110" stroke="#7aa2ff" stroke-width="5"/>
+      <g fill="#ffd166"><rect x="200" y="98" width="52" height="24" rx="12"/><rect x="270" y="98" width="52" height="24" rx="12"/><rect x="340" y="98" width="52" height="24" rx="12"/><rect x="410" y="98" width="52" height="24" rx="12"/></g>
+      <path d="M520 110L570 70M520 110L580 110M520 110L570 150" stroke="#7aa2ff" stroke-width="3" fill="none"/>
+      <circle cx="575" cy="70" r="9" fill="#5af2a5"/><circle cx="585" cy="110" r="9" fill="#5af2a5"/><circle cx="575" cy="150" r="9" fill="#5af2a5"/>
+      <circle cx="640" cy="110" r="38" fill="#1c2a6e" stroke="#7aa2ff" stroke-width="3"/>
+      <circle r="4" fill="#3de0ff"><animate attributeName="cx" values="170;520" dur="2s" repeatCount="indefinite"/><animate attributeName="cy" values="110;110" dur="2s" repeatCount="indefinite"/></circle>
+      <circle r="3" fill="#5af2a5"><animate attributeName="cx" values="590;625" dur="1s" begin="1.9s" repeatCount="indefinite"/><animate attributeName="cy" values="110;110" dur="1s" begin="1.9s" repeatCount="indefinite"/></circle>
+      <text x="75" y="14" fill="#9fb0dd" font-size="15">Dendritas (reciben)</text>
+      <text x="118" y="158" fill="#9fb0dd" font-size="15" text-anchor="middle">Soma</text>
+      <text x="330" y="82" fill="#ffd166" font-size="15" text-anchor="middle">Axón con mielina</text>
+      <text x="580" y="195" fill="#5af2a5" font-size="15" text-anchor="middle">Sinapsis</text>
+      <text x="640" y="115" fill="#9fb0dd" font-size="14" text-anchor="middle">otra neurona</text>
+    </svg>
+    <p class="hint">Aprender fortalece conexiones entre neuronas (sinapsis). Repetir y dar significado ayuda a que esas conexiones se mantengan.</p>
+  </div>
+</section>
+
+<!-- P1 -->
+<section id="p1">
+  <span class="tag">2.1.4</span><span class="tag">Procesos</span>
+  <h1>Práctica 1 · Codificar, guardar, recuperar</h1>
+  <p class="goal"><b>Pregunta:</b> ¿Cambia lo que recuerdas según cómo aprendas la lista?</p>
+  <div class="card"><b>Mi hipótesis:</b> <input id="h1" style="width:100%;background:#0a1330;color:#fff;border:1px solid #2a3d7c;border-radius:8px;padding:8px;font:inherit" placeholder="Escribe aquí..."></div>
+  <div class="card">
+    <h3>Equipos</h3>
+    <p><b>Equipo A:</b> repite las palabras una y otra vez (superficial).<br><b>Equipo B:</b> inventa una historia que conecte todas las palabras en orden (profundo).</p>
+    <h3>Pasos</h3>
+    <ol>
+      <li><b>Escucha/mira:</b> el Aplicador presiona <i>Mostrar lista</i>. 12 palabras, una cada 3 s. No escribas.</li>
+      <li><b>Codifica (2 min):</b> cada equipo usa su estrategia.</li>
+      <li><b>Distractor (1 min):</b> cuenta hacia atrás de 3 en 3 desde 100.</li>
+      <li><b>Recuerdo libre (2 min):</b> escribe todas las que recuerdes.</li>
+      <li><b>Reconocimiento (3 min):</b> mira la lista de 24 y marca las que estaban.</li>
+    </ol>
+    <div class="row"><button class="act" onclick="seq('st1',L1,3000)">▶ Mostrar lista</button><button class="act alt" onclick="timer('t1',120)">⏱ 2 min</button><button class="act alt" onclick="timer('t1',60)">⏱ 1 min</button><button class="act alt" onclick="timer('t1',180)">⏱ 3 min</button><button class="act" onclick="showRec()">📋 Lista de 24</button></div>
+    <div class="stage" id="st1">Presiona “Mostrar lista”</div>
+    <div class="stage sm" id="t1">⏱ —</div>
+  </div>
+  <div class="card"><h3>Mis datos</h3><div id="tb1"></div>
+    <p class="hint">Corrige con el Anexo 1 (docente). Falsas alarmas = palabras que marcaste y no estaban (de 12 intrusas).</p></div>
+  <div class="card"><h3>Preguntas</h3><ol>
+    <li>¿Qué equipo recordó más? ¿Qué proceso lo explica?</li>
+    <li>¿Por qué reconocer suele ser más fácil que recordar libre?</li>
+    <li>¿Qué es una falsa alarma y qué dice de cómo recuperamos?</li>
+    <li>Si una palabra no apareció, ¿falló la codificación, el almacenamiento o la recuperación? ¿Cómo lo sabrías?</li>
+    <li>¿Se cumplió tu hipótesis? Justifica con tus datos.</li></ol></div>
+</section>
+
+<!-- P2 -->
+<section id="p2">
+  <span class="tag">2.1.5</span><span class="tag">Memoria sensorial</span>
+  <h1>Práctica 2 · La rejilla relámpago</h1>
+  <p class="goal"><b>Pregunta:</b> ¿Cuánto queda en tu mente un instante después de ver algo?</p>
+  <div class="card">
+    <h3>Condición 1 · Informe completo</h3>
+    <ol><li>Se muestra la rejilla 1 durante <b>1 segundo</b>.</li><li>Escribe todas las letras que recuerdes, en su lugar.</li></ol>
+    <div class="row"><button class="act" onclick="flash(0)">⚡ Rejilla 1</button></div>
+    <h3>Condición 2 · Informe parcial</h3>
+    <ol><li>Se muestra la rejilla 2 durante <b>1 segundo</b>.</li><li>Justo después suena un tono: <b>agudo = fila de arriba</b>, <b>medio = fila del centro</b>, <b>grave = fila de abajo</b>.</li><li>Escribe solo esa fila.</li></ol>
+    <div class="row"><button class="act" onclick="flash(1)">⚡ Rejilla 2 + tono</button><button class="act alt" onclick="flash(1,true)">⚡ Rejilla 2 + fila en voz alta (sin audio)</button></div>
+    <div class="stage" id="st2"><div class="sp" id="grid2"></div></div>
+    <div class="stage sm" id="cue2">—</div>
+    <p class="hint">Si el audio no sirve, el Aplicador dice la fila en voz alta (la pantalla la muestra después).</p>
+  </div>
+  <div class="card"><h3>Mis datos</h3><div id="tb2"></div></div>
+  <div class="card">
+    <h3>Cómo interpretar</h3>
+    <p>Si en el informe completo anotas pocas letras, pero en el parcial recuerdas casi toda la fila que se te pidió, significa que <b>toda la rejilla estuvo disponible un instante</b> (memoria sensorial icónica) y se desvaneció mientras escribías. Como no sabías qué fila te pedirían, para estimar lo disponible puedes multiplicar tu porcentaje parcial por las 12 letras. Es solo una aproximación.</p>
+  </div>
+  <div class="card"><h3>Preguntas</h3><ol>
+    <li>¿Cuántas letras anotaste en cada condición? ¿Qué diferencia hay?</li>
+    <li>¿Por qué la fila indicada se recuerda mejor si al final “es lo mismo” que ver toda la rejilla?</li>
+    <li>¿Qué características de la memoria sensorial (duración, capacidad) se observan?</li>
+    <li>¿Qué papel tiene la atención para pasar de la memoria sensorial al corto plazo?</li>
+    <li>Da un ejemplo cotidiano de memoria sensorial.</li></ol></div>
+</section>
+
+<!-- P3 -->
+<section id="p3">
+  <span class="tag">2.1.5</span><span class="tag">Corto plazo</span>
+  <h1>Práctica 3 · ¿Cuántos datos caben y cuánto duran?</h1>
+  <p class="goal"><b>Pregunta:</b> ¿Cuántos elementos mantienes a la vez y cuánto dura el dato si no lo repasas?</p>
+  <div class="card">
+    <h3>Parte A · Amplitud de dígitos</h3>
+    <ol><li>Se muestra un dígito por segundo.</li><li>Al terminar, escribe la serie en orden.</li><li>Se sube de longitud. Te detienes si fallas dos series seguidas. Tu amplitud es la serie más larga que escribiste bien.</li></ol>
+    <div class="row" id="dsb"></div>
+    <div class="stage" id="st3">—</div>
+    <h3>Parte B · Duración sin repaso</h3>
+    <ol><li>Verás tres letras.</li><li>Cuenta hacia atrás de 3 en 3 desde 100 durante el tiempo indicado.</li><li>Cuando termine, escribe las tres letras.</li></ol>
+    <div class="row"><button class="act" onclick="bp('BKR',0)">BKR · sin demora</button><button class="act" onclick="bp('FQM',15)">FQM · 15 s</button><button class="act" onclick="bp('HTX',15)">HTX · 15 s</button></div>
+    <div class="stage" id="st3b">—</div>
+  </div>
+  <div class="card"><h3>Mis datos</h3><div id="tb3"></div></div>
+  <div class="card"><h3>Preguntas</h3><ol>
+    <li>¿Cuál fue la amplitud promedio del grupo? Compárala con el 7 ± 2 de Miller.</li>
+    <li>¿Qué pasó con las tríadas cuando no pudiste repasar?</li>
+    <li>¿Qué estrategias usaste (repetir, agrupar, imaginar)? ¿Cuál funcionó mejor?</li>
+    <li>¿Por qué contar hacia atrás impide repasar? ¿Qué parte de la memoria de trabajo de Baddeley y Hitch usas?</li>
+    <li>El olvido de la Parte B, ¿es por decaimiento o por interferencia? (todavía se debate; responde con razones)</li></ol></div>
+</section>
+
+<!-- P4 -->
+<section id="p4">
+  <span class="tag">2.1.5</span><span class="tag">2.1.6</span><span class="tag">Largo plazo</span>
+  <h1>Práctica 4 · La curva del olvido</h1>
+  <p class="goal"><b>Pregunta:</b> ¿Cómo cambia lo que recuerdas de la lista de la Práctica 1 con el tiempo?</p>
+  <div class="card">
+    <ol>
+      <li><b>Medición 1:</b> tu recuerdo libre de la Práctica 1.</li>
+      <li><b>Medición 2 (≈20 min después, sin avisar):</b> escribe las palabras que recuerdes. No mires apuntes.</li>
+      <li><b>Medición 3 (siguiente clase):</b> otra vez, sin repasar entre clases.</li>
+    </ol>
+    <div id="tb4"></div>
+    <h3>Mi gráfica</h3>
+    <p class="hint">Escribe el promedio de cada equipo (número de palabras de 12) y la curva se dibuja sola. Después dibújala también en tu cuaderno.</p>
+    <div class="row">
+      <span><b style="color:var(--cy)">Equipo A</b></span><input class="cv" id="a0" type="number" min="0" max="12" placeholder="M1"><input class="cv" id="a1" type="number" min="0" max="12" placeholder="M2"><input class="cv" id="a2" type="number" min="0" max="12" placeholder="M3">
+    </div>
+    <div class="row">
+      <span><b style="color:var(--mg)">Equipo B</b></span><input class="cv" id="b0" type="number" min="0" max="12" placeholder="M1"><input class="cv" id="b1" type="number" min="0" max="12" placeholder="M2"><input class="cv" id="b2" type="number" min="0" max="12" placeholder="M3">
+    </div>
+    <div class="chartbox"><svg id="chart" viewBox="0 0 700 320" width="100%"></svg></div>
+    <p class="hint">Con pocos datos, describe la tendencia sin exagerar.</p>
+  </div>
+  <div class="card">
+    <h3>¿Por qué se olvidó? Clasifica</h3>
+    <div id="quiz"></div>
+    <div class="row"><button class="act" onclick="chk()">Revisar</button><span id="qres"></span></div>
+  </div>
+  <div class="card"><h3>Preguntas</h3><ol>
+    <li>¿Cuándo se pierde más información? Compara con la curva de Ebbinghaus.</li>
+    <li>¿El equipo B olvidó menos que el A? ¿Qué dicen Craik y Lockhart?</li>
+    <li>¿Influyó la interferencia de las otras prácticas?</li>
+    <li>Si una palabra “no sale” pero la reconoces al verla, ¿estaba olvidada o inaccesible? (pistas de Tulving)</li>
+    <li>Diferencia entre corto y largo plazo usando tus datos de las Prácticas 3 y 4.</li></ol></div>
+</section>
+
+<!-- P5 -->
+<section id="p5">
+  <span class="tag">2.1.6</span><span class="tag">Estrategias</span>
+  <h1>Práctica 5 · Hackea tu memoria</h1>
+  <p class="goal"><b>Pregunta:</b> ¿Qué estrategias aumentan lo que recuerdas y por qué funcionan?</p>
+  <div class="card">
+    <h3>Parte A · Agrupar (chunking)</h3>
+    <p>Mira la cadena 10 segundos, se oculta y la escribes. Mitad del grupo empieza sin agrupar y la otra mitad agrupada; luego cambian.</p>
+    <div class="row"><button class="act" onclick="showTxt('st5a','582194736085271',10000)">Sin agrupar</button><button class="act alt" onclick="showTxt('st5a','582-194-736-085-271',10000)">Agrupada</button></div>
+    <div class="stage" id="st5a">—</div>
+    <p class="hint">Si usan los mismos dígitos en ambas, el efecto de haberlos visto antes contamina. Por eso se contrabalancea.</p>
+    <h3>Parte B · Método de los lugares</h3>
+    <p><b>Ruta del salón:</b> puerta → pizarrón → escritorio → ventana → mochila → silla → reloj → basurero.</p>
+    <ul>
+      <li><b>Lista X (sin estrategia):</b> solo escuchas. Cuentas hacia atrás 1 min. Escribes.</li>
+      <li><b>Lista Y (con lugares):</b> imaginas cada objeto en un lugar, de forma rara y vívida (una vela encendida en la puerta). Cuentas 1 min. Escribes recorriendo la ruta.</li>
+    </ul>
+    <p class="warn">Ambas listas se muestran a <b>8 segundos por palabra</b>, para que el tiempo no explique la diferencia. La mitad del grupo hace primero X y la otra mitad primero Y.</p>
+    <div class="row"><button class="act" onclick="seq('st5b',LX,8000)">Lista X</button><button class="act alt" onclick="seq('st5b',LY,8000)">Lista Y</button><button class="act" onclick="timer('t5',60)">⏱ 1 min</button></div>
+    <div class="stage" id="st5b">—</div><div class="stage sm" id="t5">⏱ —</div>
+  </div>
+  <div class="card"><h3>Mis datos</h3><div id="tb5"></div></div>
+  <div class="card">
+    <h3>Parte C · Mi plan de estudio</h3>
+    <table><tr><th>Estrategia</th><th>Por qué funciona</th><th>Cómo la usaré esta semana (materia, tema, día)</th></tr>
+      <tr><td>Repaso espaciado</td><td>Repasar en varios días frena el olvido</td><td><input></td></tr>
+      <tr><td>Práctica de recuperación</td><td>Intentar recordar fortalece más que releer</td><td><input></td></tr>
+      <tr><td>Elaboración</td><td>Relacionar con significado = procesamiento profundo</td><td><input></td></tr>
+      <tr><td>Organización</td><td>Agrupar reduce la carga</td><td><input></td></tr>
+      <tr><td>Mnemotecnias</td><td>Dan pistas de recuperación</td><td><input></td></tr>
+      <tr><td>Sueño y atención</td><td>Permiten codificar y consolidar</td><td><input></td></tr></table>
+  </div>
+  <div class="card"><h3>Preguntas</h3><ol>
+    <li>¿Mejoró el agrupamiento tu recuerdo? ¿Por qué (piensa en la Práctica 3)?</li>
+    <li>¿Qué diferencia hubo entre X y Y? ¿Qué más podría explicarla además del método?</li>
+    <li>¿Por qué el método de los lugares funciona como pista de recuperación (Tulving)?</li>
+    <li>¿Qué estrategia puedes sostener todo el semestre? ¿Por qué?</li>
+    <li>Elige un tema de otra materia y explica cómo lo estudiarías con las tres fases de la memoria.</li></ol></div>
+</section>
+
+<!-- ANALISIS -->
+<section id="analisis">
+  <h1>Análisis y evaluación</h1>
+  <div class="card"><h3>Informe del equipo (1 o 2 páginas)</h3><ol>
+    <li><b>Objetivo e hipótesis</b> de cada práctica.</li>
+    <li><b>Resultados:</b> tablas completas y gráfica de la curva del olvido.</li>
+    <li><b>Interpretación:</b> responde las preguntas citando tus datos.</li>
+    <li><b>Limitaciones:</b> al menos tres (grupo pequeño, ruido, atención distinta, tiempos no exactos...).</li>
+    <li><b>Conclusión integradora:</b> relaciona los tres procesos, los tres tipos de memoria y las causas del olvido con un ejemplo de tu vida escolar.</li></ol></div>
+  <div class="card"><h3>Preguntas integradoras</h3><ol>
+    <li>Traza el recorrido de la lista de palabras del oído al largo plazo. ¿Dónde pudo perderse?</li>
+    <li>¿Qué resultados apoyan que codificar con significado ayuda? ¿Cuáles no, o son ambiguos?</li>
+    <li>Con las cinco prácticas, escribe tres recomendaciones concretas para estudiar mejor.</li>
+    <li>¿Qué cambiarías del laboratorio para tener datos más confiables?</li></ol></div>
+  <div class="card"><h3>Rúbrica (10 puntos)</h3>
+    <table><tr><th>Criterio</th><th>Excelente (2)</th><th>Suficiente (1)</th><th>Insuficiente (0)</th></tr>
+      <tr><td>Procedimiento y registro</td><td>Siguió los pasos; tablas completas y claras</td><td>Datos faltantes o desordenados</td><td>Sin datos o sin seguir el procedimiento</td></tr>
+      <tr><td>Gráfica de la curva</td><td>Ejes rotulados, escala adecuada, tendencia descrita</td><td>Errores menores</td><td>Sin gráfica o ilegible</td></tr>
+      <tr><td>Uso de conceptos</td><td>Los aplica a sus datos</td><td>Los menciona sin conectarlos</td><td>Incorrectos o ausentes</td></tr>
+      <tr><td>Interpretación y limitaciones</td><td>Con evidencia y limitaciones realistas</td><td>General, limitaciones vagas</td><td>Sin evidencia</td></tr>
+      <tr><td>Plan y trabajo en equipo</td><td>Plan realista con tres estrategias; cumplió su rol</td><td>Plan incompleto o roles poco claros</td><td>Sin plan o sin participación</td></tr></table>
+    <p class="hint">Se califica el razonamiento y el registro honesto, no la cantidad de aciertos. Los resultados no se comparan ni se publican con nombre.</p></div>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h1>Anexos para el docente</h1>
+  <p class="warn">Esta pestaña contiene las respuestas. Se recomienda no proyectarla a los alumnos.</p>
+  <div class="card"><h3>Anexo 1 · Lista de aprendizaje (P1)</h3><p id="a1"></p></div>
+  <div class="card"><h3>Anexo 2 · Lista de reconocimiento (24)</h3><p id="a2"></p><p><b>Intrusas (12):</b> <span id="a2i"></span></p><p class="hint">“tenedor” comparte campo semántico con “cuchara”: es una intrusa tentadora, útil para discutir falsas alarmas.</p></div>
+  <div class="card"><h3>Anexo 3 · Rejillas (P2)</h3><p>Rejilla 1: K R T M / B F S L / D N P G<br>Rejilla 2: G Q V D / R L W N / T H X F</p><p class="hint">Elige la fila con dado o moneda para que sea impredecible. Tonos: arriba agudo, centro medio, abajo grave.</p></div>
+  <div class="card"><h3>Anexo 4 · Series (P3)</h3><p>4: 7391 · 5: 48269 · 6: 371582 · 7: 9462815 · 8: 61937428 · 9: 285194736</p><p>Tríadas: BKR (sin demora), FQM y HTX (15 s con conteo de 3 en 3 desde 100).</p></div>
+  <div class="card"><h3>Anexo 5 · Estrategias (P5)</h3><p>Cadena: 582194736085271 / 582-194-736-085-271<br>Lista X: leche, llaves, pila, zapato, globo, tijeras, pan, peine<br>Lista Y: vela, cepillo, moneda, lazo, tomate, bufanda, anillo, regla<br>Ruta: puerta, pizarrón, escritorio, ventana, mochila, silla, reloj, basurero</p></div>
+  <div class="card"><h3>Tiempos sugeridos</h3>
+    <table><tr><th>Práctica</th><th>Sesión</th><th>Minutos</th></tr>
+      <tr><td>1 Procesos</td><td>1</td><td>12 a 15</td></tr><tr><td>2 Sensorial</td><td>1</td><td>8 a 10</td></tr><tr><td>3 Corto plazo</td><td>1</td><td>12 a 15</td></tr><tr><td>4 (medición 2)</td><td>1</td><td>5</td></tr><tr><td>4 (medición 3 y gráfica)</td><td>2</td><td>15</td></tr><tr><td>5 Estrategias</td><td>2</td><td>20</td></tr><tr><td>Análisis</td><td>2</td><td>10 a 15</td></tr></table></div>
+  <div class="card"><h3>Resultados esperados (tendencias, no garantías)</h3><ul>
+    <li><b>P1:</b> la historia tiende a superar a la repetición; el reconocimiento supera al recuerdo libre; habrá algunas falsas alarmas.</li>
+    <li><b>P2:</b> el informe parcial de la fila pedida es casi completo; el completo suele quedar en 4 o 5 letras.</li>
+    <li><b>P3:</b> amplitud de 5 a 9 dígitos; tríadas a 15 s con conteo se recuerdan mucho peor que sin demora.</li>
+    <li><b>P4:</b> la mayor caída ocurre al inicio y luego se frena; la historia suele conservar mejor.</li>
+    <li><b>P5:</b> agrupar y el método de los lugares suelen mejorar el recuerdo.</li></ul></div>
+  <div class="card"><h3>Advertencias</h3><ul>
+    <li>Con 20 a 40 estudiantes y condiciones poco controladas, los resultados son ilustrativos: no generalizan ni evalúan inteligencia.</li>
+    <li>La participación es voluntaria; nadie lee en voz alta sus puntajes.</li>
+    <li>Quien falte a la segunda sesión se excluye de la medición 3 y se anota.</li></ul></div>
+</section>
+
+</main>
+
+<script>
+/* ---------- datos ---------- */
+const L1=["barco","cuaderno","ventana","manzana","reloj","montaña","guitarra","paraguas","tortuga","escalera","moneda","cuchara"];
+const REC=["tenedor","barco","almohada","ventana","caballo","reloj","naranja","guitarra","espejo","tortuga","volcán","escalera","bicicleta","cuaderno","sombrero","moneda","pasillo","manzana","delfín","montaña","boleto","paraguas","tambor","cuchara"];
+const INTR=REC.filter(w=>!L1.includes(w));
+const LX=["leche","llaves","pila","zapato","globo","tijeras","pan","peine"];
+const LY=["vela","cepillo","moneda","lazo","tomate","bufanda","anillo","regla"];
+const GRIDS=[["K","R","T","M","B","F","S","L","D","N","P","G"],["G","Q","V","D","R","L","W","N","T","H","X","F"]];
+const SERIES=["7391","48269","371582","9462815","61937428","285194736"];
+const $=id=>document.getElementById(id);
+
+/* ---------- navegación ---------- */
+const secs=[["inicio","🧠 Inicio"],["marco","📘 Marco"],["p1","1 Procesos"],["p2","2 Sensorial"],["p3","3 Corto plazo"],["p4","4 Largo plazo"],["p5","5 Estrategias"],["analisis","📊 Análisis"],["docente","🔒 Docente"]];
+const nav=$("nav");
+secs.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.dataset.id=id;b.onclick=()=>go(id);nav.appendChild(b)});
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));scrollTo({top:0,behavior:"smooth"});try{history.replaceState(null,"","#"+id)}catch(e){}}
+go((location.hash||"#inicio").slice(1)&&document.getElementById((location.hash||"").slice(1))?location.hash.slice(1):"inicio");
+
+/* ---------- cerebro ---------- */
+const BR=[
+ ["Corteza prefrontal","Mantiene y manipula la información en la memoria de trabajo (Práctica 3) y ayuda a organizar y elaborar al estudiar."],
+ ["Hipocampo","Clave para formar nuevos recuerdos explícitos y consolidarlos. Sin él es muy difícil guardar recuerdos nuevos de episodios."],
+ ["Amígdala","Añade carga emocional: lo que te emociona suele recordarse mejor."],
+ ["Cerebelo","Interviene en habilidades y hábitos (memoria implícita), como andar en bici o escribir en teclado."],
+ ["Cortezas sensoriales","Procesan lo que ves y oyes. Aquí empieza la memoria sensorial (Práctica 2)."]];
+document.querySelectorAll(".hot").forEach(g=>g.onclick=()=>{const [n,d]=BR[g.dataset.i];$("binfo").innerHTML="<b style='color:var(--cy)'>"+n+":</b> "+d});
+
+/* ---------- presentador ---------- */
+const tk={};
+function seq(id,items,ms){const el=$(id);const t=tk[id]=(tk[id]||0)+1;let i=0;(function n(){if(tk[id]!==t)return;if(i>=items.length){el.textContent="✔ Fin: ¡a codificar!";return}el.textContent=items[i++];el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(n,ms)})()}
+function showTxt(id,txt,ms){const el=$(id);const t=tk[id]=(tk[id]||0)+1;el.textContent=txt;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(()=>{if(tk[id]===t)el.textContent="Escribe lo que recuerdes"},ms)}
+function timer(id,s){const el=$(id);const t=tk[id]=(tk[id]||0)+1;let r=s;(function n(){if(tk[id]!==t)return;if(r<0){el.textContent="⏰ ¡Tiempo!";beep(660,.4);return}el.textContent="⏱ "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0");r--;setTimeout(n,1000)})()}
+function showRec(){const el=$("st1");tk.st1=(tk.st1||0)+1;el.innerHTML="<div style='font-size:1.3rem;font-weight:600;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;width:100%'>"+REC.map(w=>"<span style='border:1px solid #2e4aa3;border-radius:8px;padding:4px'>"+w+"</span>").join("")+"</div>"}
+let ac;function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* ---------- P2 ---------- */
+function drawGrid(arr,blank){$("st2").innerHTML="<div class='sp'>"+arr.map(x=>"<div>"+(blank?"":x)+"</div>").join("")+"</div>"}
+drawGrid(Array(12).fill("·"),false);
+function flash(k,silent){const t=tk.st2=(tk.st2||0)+1;$("cue2").textContent="—";drawGrid(GRIDS[k],false);setTimeout(()=>{if(tk.st2!==t)return;drawGrid(Array(12).fill(""),true);if(k===1){const r=Math.floor(Math.random()*3);const nm=["ARRIBA","CENTRO","ABAJO"][r];if(!silent)beep([900,500,250][r],.6);setTimeout(()=>{$("cue2").textContent="Escribe la fila: "+nm},silent?0:200)}else $("cue2").textContent="Escribe todas las letras que recuerdes"},1000)}
+
+/* ---------- P3 ---------- */
+const dsb=$("dsb");SERIES.forEach((s,i)=>{const b=document.createElement("button");b.className="act";b.textContent=(i+4)+" dígitos";b.onclick=()=>seq("st3",s.split(""),1000);dsb.appendChild(b)});
+function bp(tr,s){const el=$("st3b");const t=tk.st3b=(tk.st3b||0)+1;el.textContent=tr;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(()=>{if(tk.st3b!==t)return;if(s===0){el.textContent="Escribe las 3 letras";return}let r=s;el.textContent="100 → cuenta de 3 en 3 · "+r+" s";(function n(){if(tk.st3b!==t)return;if(r<=0){el.textContent="¡Escribe las 3 letras!";beep(660,.4);return}el.textContent="Cuenta de 3 en 3 desde 100 · "+r+" s";r--;setTimeout(n,1000)})()},3000)}
+
+/* ---------- tablas con promedio ---------- */
+function mk(id,cols,n){const box=$(id);let h="<table><thead><tr><th>Participante</th>"+cols.map(c=>"<th>"+c.t+"</th>").join("")+"</tr></thead><tbody>";
+ for(let i=1;i<=n;i++){h+="<tr><td>"+i+"</td>"+cols.map(c=>c.k==="s"?"<td><select><option></option><option>A</option><option>B</option></select></td>":c.k==="y"?"<td><select><option></option><option>Sí</option><option>No</option></select></td>":"<td><input type='number' min='0' "+(c.m?"max='"+c.m+"'":"")+"></td>").join("")+"</tr>"}
+ h+="</tbody><tfoot><tr><td>Promedio</td>"+cols.map((c,i)=>"<td data-c='"+i+"'>"+(c.k==="n"?"—":"")+"</td>").join("")+"</tr></tfoot></table>";box.innerHTML=h;
+ const calc=()=>{cols.forEach((c,i)=>{if(c.k!=="n")return;const v=[...box.querySelectorAll("tbody tr")].map(r=>r.children[i+1].firstChild.value).filter(x=>x!=="").map(Number);box.querySelector("td[data-c='"+i+"']").textContent=v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"—"})};
+ box.addEventListener("input",calc)}
+mk("tb1",[{t:"Equipo",k:"s"},{t:"Recuerdo libre (de 12)",k:"n",m:12},{t:"Aciertos en reconocimiento (de 12)",k:"n",m:12},{t:"Falsas alarmas (de 12)",k:"n",m:12}],6);
+mk("tb2",[{t:"Informe completo (de 12)",k:"n",m:12},{t:"Informe parcial (de 4)",k:"n",m:4},{t:"% parcial",k:"n",m:100}],6);
+mk("tb3",[{t:"Amplitud de dígitos",k:"n",m:9},{t:"Tríada sin demora",k:"y"},{t:"Tríada 15 s (1)",k:"y"},{t:"Tríada 15 s (2)",k:"y"}],6);
+mk("tb4",[{t:"Equipo",k:"s"},{t:"Medición 1",k:"n",m:12},{t:"Medición 2 (20 min)",k:"n",m:12},{t:"Medición 3 (día siguiente)",k:"n",m:12}],6);
+mk("tb5",[{t:"Cadena sin agrupar (de 15)",k:"n",m:15},{t:"Cadena agrupada (de 15)",k:"n",m:15},{t:"Lista X (de 8)",k:"n",m:8},{t:"Lista Y (de 8)",k:"n",m:8}],6);
+
+/* ---------- gráfica ---------- */
+function chart(){const s=$("chart");const W=700,H=320,L=60,R=30,T=20,B=60;const X=i=>L+i*(W-L-R)/2,Y=v=>H-B-v*(H-T-B)/12;let h="";
+ for(let v=0;v<=12;v+=2){h+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' stroke='#1d2b5e'/><text x='"+(L-10)+"' y='"+(Y(v)+5)+"' fill='#9fb0dd' font-size='14' text-anchor='end'>"+v+"</text>"}
+ ["Minutos","20 min","Día siguiente"].forEach((t,i)=>h+="<text x='"+X(i)+"' y='"+(H-B+28)+"' fill='#9fb0dd' font-size='14' text-anchor='middle'>"+t+"</text>");
+ h+="<text x='16' y='"+(H/2-10)+"' fill='#9fb0dd' font-size='14' transform='rotate(-90 16 "+(H/2-10)+")' text-anchor='middle'>Palabras recordadas</text>";
+ [["a","#3de0ff","A"],["b","#ff5fd2","B"]].forEach(([p,c,n],k)=>{const pts=[0,1,2].map(i=>$(p+i).value===""?null:[X(i),Y(Math.min(12,+$(p+i).value))]);
+  const ok=pts.filter(Boolean);if(ok.length>1)h+="<polyline fill='none' stroke='"+c+"' stroke-width='4' stroke-linejoin='round' points='"+ok.map(q=>q.join(",")).join(" ")+"'/>";
+  ok.forEach(q=>h+="<circle cx='"+q[0]+"' cy='"+q[1]+"' r='7' fill='"+c+"'/>");
+  h+="<text x='"+(W-R-100)+"' y='"+(30+k*22)+"' fill='"+c+"' font-size='16' font-weight='700'>● Equipo "+n+"</text>"});
+ s.innerHTML=h}
+document.querySelectorAll(".cv").forEach(i=>{i.style.cssText="width:90px;background:#0a1330;color:#fff;border:1px solid #2a3d7c;border-radius:8px;padding:8px;font:inherit;font-size:16px;text-align:center";i.oninput=chart});chart();
+
+/* ---------- quiz causas ---------- */
+const Q=[["Conoces a alguien en una fiesta con música fuerte y a los 5 minutos no recuerdas su nombre; casi no lo escuchaste.","Falta de codificación"],
+["Cambias de número de celular y marcas el anterior sin querer.","Interferencia"],
+["Sabes la respuesta de un examen, pero solo te viene al salir del salón.","Fallo de recuperación"],
+["No has usado el francés desde la secundaria y ahora recuerdas muy poco.","Decaimiento"],
+["Estudias tres materias seguidas y las fechas de la primera se mezclan con las de la segunda.","Interferencia"]];
+const OPT=["","Falta de codificación","Decaimiento","Interferencia","Fallo de recuperación"];
+$("quiz").innerHTML="<table>"+Q.map((q,i)=>"<tr><td style='text-align:left'>"+q[0]+"</td><td style='width:210px'><select id='q"+i+"'>"+OPT.map(o=>"<option>"+o+"</option>").join("")+"</select></td></tr>").join("")+"</table>";
+function chk(){let n=0;Q.forEach((q,i)=>{const s=$("q"+i);const ok=s.value===q[1];if(ok)n++;s.style.borderColor=ok?"#5af2a5":"#ff7b8a"});$("qres").innerHTML="<b class='"+(n>=4?"ok":"bad")+"'>"+n+" de 5</b> — "+(n===5?"¡excelente!":"revisa las que están en rojo y discútelas con tu equipo")}
+
+/* ---------- docente ---------- */
+$("a1").textContent=L1.join(", ");$("a2").textContent=REC.join(", ");$("a2i").textContent=INTR.join(", ");
+
+/* ---------- red neuronal de fondo ---------- */
+(function(){const c=$("net"),x=c.getContext("2d");let W,H,N=[],P=[];const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight;const n=Math.min(70,Math.floor(W*H/22000));N=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}))}
+ function fr(){x.clearRect(0,0,W,H);
+  for(const a of N){if(!rm){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}}
+  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<150){x.strokeStyle="rgba(80,130,255,"+(.28*(1-d/150))+")";x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+  for(const a of N){x.fillStyle="rgba(120,170,255,.7)";x.beginPath();x.arc(a.x,a.y,2.4,0,7);x.fill()}
+  if(!rm&&Math.random()<.04&&N.length>3){const a=N[Math.floor(Math.random()*N.length)];const b=N.filter(q=>q!==a&&Math.hypot(q.x-a.x,q.y-a.y)<150)[0];if(b)P.push({a,b,t:0})}
+  P=P.filter(p=>p.t<1);for(const p of P){p.t+=.03;const px=p.a.x+(p.b.x-p.a.x)*p.t,py=p.a.y+(p.b.y-p.a.y)*p.t;x.fillStyle="#3de0ff";x.shadowColor="#3de0ff";x.shadowBlur=12;x.beginPath();x.arc(px,py,3.5,0,7);x.fill();x.shadowBlur=0}
+  requestAnimationFrame(fr)}
+ addEventListener("resize",rs);rs();fr()})();
+</script>
+<script>window.CERT_CFG={title:"Laboratorio de memoria interactivo (2.1.4 a 2.1.6)",
+done:function(){const q=document.getElementById("qres");return !!q&&q.textContent.trim().length>0},
+summary:function(){return ["Cuestionario de causas del olvido: "+document.getElementById("qres").textContent.replace(/\s+/g," ").trim()]}};</script>
+<!-- ===== Registro y constancia (módulo común) ===== -->
+<style>
+.cx-scrim{position:fixed;inset:0;z-index:9999;background:rgba(6,14,10,.78);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+.cx-scrim[hidden]{display:none!important}
+.cx-card{width:100%;max-width:520px;background:#FBFAF4;color:#14281D;border-radius:20px;border-top:6px solid #C79A2A;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:26px 24px;font:400 16px/1.5 "Inter","Segoe UI",system-ui,sans-serif;margin:auto}
+.cx-card.wide{max-width:760px}
+.cx-k{font:600 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0E6B3F;margin:0 0 8px}
+.cx-card h2{font:700 24px/1.2 "Outfit","Inter",system-ui,sans-serif;margin:0 0 6px;color:#0A4D2E}
+.cx-card p{margin:0 0 12px;color:#3C5245}
+.cx-card label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px;color:#14281D}
+.cx-card input{width:100%;box-sizing:border-box;font:500 16px "Inter",system-ui,sans-serif;padding:11px 12px;border:2px solid #CFDCD2;border-radius:10px;background:#FFFFFF;color:#14281D}
+.cx-card input:focus{outline:none;border-color:#0E6B3F}
+.cx-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cx-btn{font:600 15.5px/1 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;background:#0E6B3F;color:#FFFFFF;text-decoration:none;display:inline-block}
+.cx-btn.gold{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100}
+.cx-btn.ghost{background:transparent;color:#14281D;border:2px solid #CFDCD2}
+.cx-err{color:#8E1F1F;font-weight:600;font-size:14.5px;min-height:1.2em;margin:8px 0 0}
+.cx-small{font-size:13.5px;color:#55695C;margin:12px 0 0}
+.cx-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #CFDCD2;margin:6px 0 4px;background:#fff}
+.cx-pill{position:fixed;z-index:9990;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);font:600 14px/1.2 "Inter",system-ui,sans-serif;border:0;border-radius:999px;padding:11px 16px;cursor:pointer;background:#0A4D2E;color:#F2FAF5;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-pill.ready{background:linear-gradient(180deg,#F6E3A6,#C79A2A);color:#2B2100;animation:cxp 1.6s ease-in-out 3}
+@keyframes cxp{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.cx-pill.ready{animation:none}}
+</style>
+<div class="cx-scrim" id="cxReg" role="dialog" aria-modal="true" aria-labelledby="cxRegT">
+  <form class="cx-card" id="cxForm" novalidate>
+    <p class="cx-k">Registro</p>
+    <h2 id="cxRegT">Antes de empezar</h2>
+    <p id="cxRegLead">Escribe tus datos tal como quieres que aparezcan en tu constancia.</p>
+    <label for="cxName" id="cxNameL">Nombre completo</label>
+    <input id="cxName" autocomplete="name" maxlength="70" placeholder="Nombre y apellidos">
+    <label for="cxGroup">Grupo</label>
+    <input id="cxGroup" maxlength="20" placeholder="Ej. 601">
+    <label for="cxList">Número de lista (opcional)</label>
+    <input id="cxList" maxlength="5" inputmode="numeric">
+    <p class="cx-err" id="cxErr" aria-live="polite"></p>
+    <div class="cx-row"><button class="cx-btn" type="submit">Comenzar</button></div>
+    <p class="cx-small">Tus datos solo se usan en esta pantalla para generar tu constancia. No se envían a ninguna parte.</p>
+  </form>
+</div>
+<div class="cx-scrim" id="cxDone" role="dialog" aria-modal="true" aria-labelledby="cxDoneT" hidden>
+  <div class="cx-card wide">
+    <p class="cx-k">Laboratorio completado</p>
+    <h2 id="cxDoneT">Tu constancia está lista</h2>
+    <p>Descárgala y entrégala donde te indique tu docente.</p>
+    <img class="cx-img" id="cxImg" alt="Constancia con tu nombre, grupo, laboratorio, resultados, fecha y folio">
+    <div class="cx-row">
+      <a class="cx-btn gold" id="cxDl" href="#">Descargar constancia (JPG)</a>
+      <button class="cx-btn ghost" id="cxCopy" type="button">Copiar resumen</button>
+      <button class="cx-btn ghost" id="cxClose" type="button">Volver al laboratorio</button>
+    </div>
+    <p class="cx-err" id="cxMsg" aria-live="polite" style="color:#0E6B3F"></p>
+    <p class="cx-small">Si el botón no descarga el archivo, mantén presionada la imagen (celular) o haz clic derecho sobre ella y elige «Guardar imagen».</p>
+  </div>
+</div>
+<button class="cx-pill" id="cxPill" type="button" hidden></button>
+<script>
+(function(){
+  const C=Object.assign({
+    title:document.title,
+    nameLabel:"Nombre completo",
+    done:function(){const p=document.getElementById("pg");if(!p)return false;const m=/(\d+)\s*\/\s*(\d+)/.exec(p.textContent);return !!m&&+m[2]>0&&m[1]===m[2]},
+    summary:function(){
+      const out=[];
+      document.querySelectorAll("section.panel").forEach(s=>{
+        const h=s.querySelector("h2");if(!h)return;
+        const name=h.textContent.replace(/^Actividad\s*\d+\s*·\s*/i,"").replace(/^Ficha\s*\d+\s*·\s*/i,"").trim();
+        let r="";s.querySelectorAll(".score,.res").forEach(e=>{const m=/(\d+)\s*de\s*(\d+)/.exec(e.textContent);if(m&&!r)r=m[1]+" de "+m[2]});
+        out.push(name+": "+(r||"completada"));
+      });
+      return out;
+    }
+  },window.CERT_CFG||{});
+  const $=id=>document.getElementById(id);
+  let who=null,shown=false,png="";
+  $("cxNameL").textContent=C.nameLabel;
+  if(C.lead)$("cxRegLead").textContent=C.lead;
+  setTimeout(()=>{try{$("cxName").focus()}catch(e){}},60);
+  $("cxForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const n=$("cxName").value.replace(/\s+/g," ").trim(),g=$("cxGroup").value.trim(),l=$("cxList").value.trim();
+    if(n.length<5||n.indexOf(" ")<0){$("cxErr").textContent="Escribe tu nombre completo (nombre y apellido).";$("cxName").focus();return}
+    if(!g){$("cxErr").textContent="Escribe tu grupo.";$("cxGroup").focus();return}
+    who={n:n,g:g,l:l,start:new Date()};
+    $("cxReg").hidden=true;
+    const p=$("cxPill");p.hidden=false;p.textContent=n+" · "+g;p.title="Registrado";p.onclick=()=>{if(png)openDone()};
+  });
+  function folio(){const t=Date.now().toString(36).toUpperCase().slice(-5);const r=Math.random().toString(36).slice(2,5).toUpperCase();return "PSI-"+t+"-"+r}
+  function wrap(x,text,maxW){const w=String(text).split(" ");const lines=[];let cur="";w.forEach(word=>{const t=cur?cur+" "+word:word;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=word}else cur=t});if(cur)lines.push(cur);return lines}
+  function draw(lines,code,end){
+    const W=1600,H=1131,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    const D='"Outfit","Inter",Arial,sans-serif',B='"Inter",Arial,sans-serif';
+    x.fillStyle="#FBFAF4";x.fillRect(0,0,W,H);
+    x.strokeStyle="#0A4D2E";x.lineWidth=18;x.strokeRect(36,36,W-72,H-72);
+    x.strokeStyle="#C79A2A";x.lineWidth=4;x.strokeRect(66,66,W-132,H-132);
+    x.fillStyle="#C79A2A";x.fillRect(W/2-90,128,180,6);
+    x.textAlign="center";x.textBaseline="alphabetic";
+    x.fillStyle="#0E6B3F";x.font="600 26px "+B;x.fillText("PSICOLOGÍA · EDUCACIÓN MEDIA SUPERIOR",W/2,186);
+    x.fillStyle="#0A4D2E";x.font="700 70px "+D;x.fillText("Constancia de participación",W/2,272);
+    x.fillStyle="#3C5245";x.font="400 30px "+B;x.fillText("Se hace constar que",W/2,340);
+    let fs=76;x.font="700 "+fs+"px "+D;while(x.measureText(who.n).width>1300&&fs>36){fs-=2;x.font="700 "+fs+"px "+D}
+    x.fillStyle="#14281D";x.fillText(who.n,W/2,428);
+    x.strokeStyle="#C79A2A";x.lineWidth=2;x.beginPath();x.moveTo(W/2-520,452);x.lineTo(W/2+520,452);x.stroke();
+    x.fillStyle="#3C5245";x.font="400 30px "+B;
+    x.fillText("del grupo "+who.g+(who.l?", número de lista "+who.l:"")+", realizó y concluyó el",W/2,506);
+    x.fillStyle="#0A4D2E";x.font="700 44px "+D;
+    let y=566;wrap(x,C.title,1300).slice(0,2).forEach(t=>{x.fillText(t,W/2,y);y+=54});
+    y+=14;
+    if(lines&&lines.length){
+      x.fillStyle="#0E6B3F";x.font="600 24px "+B;x.fillText("RESULTADOS",W/2,y);y+=40;
+      x.fillStyle="#14281D";x.font="400 27px "+B;
+      lines.slice(0,5).forEach(t=>{let s=String(t);while(x.measureText(s).width>1320&&s.length>10)s=s.slice(0,-2);if(s!==String(t))s=s.trim()+"…";x.fillText(s,W/2,y);y+=38});
+    }
+    const f=end.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})+", "+end.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false})+" h";
+    const mins=Math.max(1,Math.round((end-who.start)/60000));
+    x.fillStyle="#3C5245";x.font="400 24px "+B;
+    x.fillText("Fecha: "+f+"   ·   Duración: "+mins+" min   ·   Folio: "+code,W/2,H-150);
+    x.fillStyle="#6A7D71";x.font="400 19px "+B;
+    x.fillText("Constancia de práctica generada automáticamente al concluir la actividad. No es un documento oficial de ninguna institución.",W/2,H-104);
+    return c.toDataURL("image/jpeg",0.92);
+  }
+  function slug(s){return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)}
+  let text="";
+  async function build(){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    const end=new Date(),code=folio();let lines=[];try{lines=C.summary()||[]}catch(e){}
+    png=draw(lines,code,end);
+    $("cxImg").src=png;const a=$("cxDl");a.href=png;a.download="Constancia_participacion_"+slug(C.title)+"_"+slug(who.n)+".jpg";
+    text="Constancia · "+C.title+"\n"+who.n+" · Grupo "+who.g+(who.l?" · No. "+who.l:"")+"\n"+lines.join("\n")+"\nFecha: "+end.toLocaleString("es-MX")+" · Folio: "+code;
+    const p=$("cxPill");p.classList.add("ready");p.textContent="Ver mi constancia";p.title="Ver mi constancia";
+  }
+  function openDone(){$("cxMsg").textContent="";$("cxDone").hidden=false;setTimeout(()=>{try{$("cxDl").focus()}catch(e){}},60)}
+  $("cxClose").onclick=()=>{$("cxDone").hidden=true};
+  $("cxCopy").onclick=()=>{const m=$("cxMsg");const fail=()=>m.textContent="No se pudo copiar automáticamente. Usa la imagen de la constancia.";try{navigator.clipboard.writeText(text).then(()=>m.textContent="Resumen copiado.",fail)}catch(e){fail()}};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cxDone").hidden)$("cxDone").hidden=true});
+  setInterval(async()=>{
+    if(!who||shown)return;
+    let ok=false;try{ok=C.done()}catch(e){}
+    if(ok){shown=true;await build();setTimeout(openDone,700)}
+  },700);
+})();
+</script>
+</body>
+</html>
