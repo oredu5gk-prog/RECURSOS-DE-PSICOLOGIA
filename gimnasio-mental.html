@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Gimnasio Mental</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: una sola columna centrada; pestañas por juego; cada juego = instrucciones, controles, marcador y tablero azul marino */
+:root{
+  --bg:#eef1f7; --surface:#ffffff; --ink:#17213d; --muted:#5a6583; --line:#d6dcea;
+  --accent:#0d9488; --accent-ink:#ffffff; --accent-soft:#d5f3ee;
+  --board:#1d2b52; --board-edge:#2c3d6b; --tile:#ffffff; --tile-ink:#17213d; --tile-done:#c9d2e6;
+  --ok:#16a34a; --bad:#dc2626; --warn:#ea580c;
+  --c1:#3b82f6; --c2:#22a861; --c3:#e8508a; --c4:#f08a24; --c5:#8b5cf6; --c6:#14b8a6;
+  --f-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1222; --surface:#151d33; --ink:#e7ebf5; --muted:#9aa5c2; --line:#26314f;
+  --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#123a3a;
+  --board:#101a35; --board-edge:#24345e; --tile:#eef1f8; --tile-ink:#142041; --tile-done:#4a5678;
+  --ok:#4ade80; --bad:#f87171; --warn:#fb923c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1222; --surface:#151d33; --ink:#e7ebf5; --muted:#9aa5c2; --line:#26314f;
+  --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#123a3a;
+  --board:#101a35; --board-edge:#24345e; --tile:#eef1f8; --tile-ink:#142041; --tile-done:#4a5678;
+  --ok:#4ade80; --bad:#f87171; --warn:#fb923c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:1.15rem;font-weight:600;letter-spacing:0;display:inline}
+h1 span{color:var(--accent)}
+h2{font-size:1.2rem;font-weight:600}
+.lede{display:inline;margin:0 0 0 8px;color:var(--muted);font-size:.88rem}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;flex-wrap:wrap}
+.tabs button{flex:1 1 auto;min-width:0;font:600 .9rem var(--f-display);color:var(--muted);background:none;border:0;border-radius:10px;padding:7px 8px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--board);color:#fff}
+.tabs button:hover:not([aria-selected="true"]){color:var(--ink);background:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.view{display:flex;flex-direction:column;gap:16px}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro p{margin:0;color:var(--muted);max-width:70ch;font-size:.92rem}
+.intro{gap:4px}
+.tag{display:inline-block;font:700 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select,input[type=number]{font:600 .95rem var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;padding-bottom:8px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.btn{font:600 .95rem var(--f-display);background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 18px;cursor:pointer;margin-left:auto}
+.btn:hover{filter:brightness(1.07)}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stat{display:flex;flex-direction:column;align-items:flex-start}
+.stat b{font:600 1.25rem var(--f-display);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat small{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.clock{font:600 1.3rem var(--f-display);font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--ink);border:2px solid var(--accent);border-radius:12px;padding:2px 16px;min-width:90px;text-align:center}
+.clock.warn{border-color:var(--warn);color:var(--warn)}
+.result{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:600}
+.result.ok{border-color:var(--ok)}
+.result.bad{border-color:var(--bad)}
+.muted{color:var(--muted);font-weight:400}
+
+/* Schulte */
+.board{position:relative;background:var(--board);border:2px solid var(--board-edge);border-radius:18px;padding:12px;width:100%;max-width:540px;margin:0 auto;box-shadow:0 10px 30px -14px rgba(10,20,50,.55)}
+#s-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.tile{position:relative;font:600 clamp(.95rem,3.6vw,1.2rem) var(--f-display);font-variant-numeric:tabular-nums;color:var(--tile-ink);background:var(--tile);border:0;border-radius:8px;padding:6px 0 9px;cursor:pointer;overflow:hidden;transition:background .15s,color .15s,transform .1s}
+.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--bar,var(--c1))}
+.tile.c1{--bar:var(--c1)}.tile.c2{--bar:var(--c2)}.tile.c3{--bar:var(--c3)}.tile.c4{--bar:var(--c4)}.tile.c5{--bar:var(--c5)}.tile.c6{--bar:var(--c6)}
+.tile:active{transform:scale(.95)}
+.tile.found{background:var(--tile-done);color:var(--tile-ink);opacity:.55}
+.tile.found::after{opacity:.3}
+.tile.miss{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.board.idle #s-grid{filter:blur(3px);pointer-events:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:#fff;border-radius:16px;background:rgba(12,20,45,.55)}
+.overlay p{margin:0;font:600 1.1rem var(--f-display);max-width:24ch}
+.overlay .btn{margin:0}
+.target{display:flex;align-items:baseline;gap:10px}
+.target b{font:700 1.8rem var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums;min-width:2ch}
+
+/* Memorama */
+#m-grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:9px}
+.card{aspect-ratio:3/4;max-width:100%;perspective:700px;background:none;border:0;padding:0;cursor:pointer;border-radius:12px}
+.inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+.card.open .inner,.card.done .inner{transform:rotateY(180deg)}
+.back,.face{position:absolute;inset:0;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.back{background:var(--board-edge);background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18) 2px,transparent 2.5px);background-size:14px 14px;border:2px solid rgba(255,255,255,.12)}
+.face{background:var(--tile);transform:rotateY(180deg)}
+.face svg{width:68%;height:68%}
+.card.done .face{box-shadow:inset 0 0 0 3px var(--ok)}
+.card.done{cursor:default}
+
+/* Flash Anzan */
+.screen{display:flex;align-items:center;justify-content:center;min-height:200px;font:700 clamp(3.5rem,16vw,6.5rem) var(--f-display);font-variant-numeric:tabular-nums;color:#fff;text-align:center;line-height:1}
+.screen.idle{font:600 1.05rem var(--f-display);color:#c9d3ee;padding:0 20px;line-height:1.4}
+.screen.count{color:var(--c4)}
+.screen.neg{color:#ff8fb5}
+.screen.ask{color:var(--c6)}
+#a-form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+#a-form input{font:600 1.2rem var(--f-display);width:9ch;text-align:center}
+#a-form .btn{margin:0}
+.seq{font-family:var(--f-display);font-variant-numeric:tabular-nums;word-break:break-word}
+
+/* Stroop */
+.board{transition:box-shadow .15s}
+.board.flash-ok{box-shadow:0 0 0 4px var(--ok)}
+.board.flash-bad{box-shadow:0 0 0 4px var(--bad)}
+.stroop-word{display:flex;align-items:center;justify-content:center;min-height:170px;font:700 clamp(2.2rem,10vw,4.2rem) var(--f-display);letter-spacing:.03em;text-align:center}
+.stroop-word.idle{font:600 1.05rem var(--f-display);color:#c9d3ee;padding:0 20px;line-height:1.4;letter-spacing:0}
+#t-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:540px;margin:0 auto;width:100%}
+.key{font:600 1rem var(--f-display);color:#10182f;border:0;border-radius:12px;padding:13px 6px;cursor:pointer;background:var(--k);transition:transform .08s}
+.key:active{transform:scale(.96)}
+.key:disabled{opacity:.4;cursor:default}
+
+/* Secuencias */
+.q-status{color:#c9d3ee;text-align:center;font:600 1rem var(--f-display);margin:4px 0 14px;min-height:1.6em}
+#q-grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;max-width:400px;margin:0 auto}
+.cell{aspect-ratio:1;max-width:100%;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:var(--board-edge);cursor:pointer;transition:background .12s,transform .12s}
+.cell.on{background:var(--c4);transform:scale(1.05)}
+.cell.hit{background:var(--c6)}
+.cell.wrong{background:var(--bad)}
+.cell.show{background:var(--c2)}
+
+/* Resultados */
+.block,.stage{display:flex;flex-direction:column;gap:16px}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.steps button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 14px 5px 5px;font:600 .92rem var(--f-body);cursor:pointer}
+.steps button span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);font:700 .8rem var(--f-display)}
+.steps button[aria-current="step"]{background:var(--board);color:#fff;border-color:var(--board)}
+.steps button[aria-current="step"] span{background:var(--accent);color:var(--accent-ink)}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.who{margin:10px 0 0;font-weight:700}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.navrow .btn{margin:0}
+#f-list{color:var(--ink)}
+.block > .intro h2{font-size:1.3rem}
+h3.sub{font:600 1.05rem var(--f-display);margin:8px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tilebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tilebox b{display:block;font:600 1.35rem var(--f-display);font-variant-numeric:tabular-nums;line-height:1.1}
+.tilebox small{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.card2{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card2 h3{font:600 1rem var(--f-display);margin:0;text-wrap:balance}
+.card2 p{margin:0;font-size:.92rem}
+.card2 .big{font:600 1.5rem var(--f-display);font-variant-numeric:tabular-nums;line-height:1.1}
+.card2 ul{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.hint{font-size:.84rem;color:var(--muted);margin:0}
+.ref{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:auto !important}
+.empty{color:var(--muted);font-style:italic}
+.spark svg{width:100%;height:58px;display:block;overflow:visible}
+.spark .line{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spark .area{fill:var(--accent);opacity:.12}
+.spark .base{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.spark .hit{fill:transparent}
+.spark .hit:hover{fill:var(--accent);opacity:.12}
+.spark-cap{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.trend{font-weight:700;font-size:.9rem}
+.trend.up{color:var(--ok)}
+.trend.down{color:var(--warn)}
+#rt-box{width:100%;min-height:130px;border:0;border-radius:16px;font:600 1.1rem var(--f-display);color:#fff;background:var(--board);cursor:pointer;padding:16px;touch-action:manipulation;user-select:none}
+#rt-box.wait{background:#b4233a}
+#rt-box.go{background:#14934f}
+#rt-box.early{background:#c2410c}
+.linkbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 14px;font:600 .9rem var(--f-body);cursor:pointer;align-self:flex-start}
+.linkbtn.armed{border-color:var(--bad);color:var(--bad)}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Hábito */
+.hform{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.hform .full{grid-column:1/-1}
+.hform .field label{text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--ink)}
+.hform input{width:100%;font:400 .95rem var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 .9rem var(--f-body);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.hform .btn{margin:0;justify-self:start}
+.form-err{color:var(--bad);font-weight:700;margin:0}
+.plan{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.plan h3{font:600 1.1rem var(--f-display);margin:0}
+.plan dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.plan dt{font-weight:700;color:var(--muted);font-size:.9rem}
+.plan dd{margin:0;min-width:0}
+.intention{font:600 1rem var(--f-display);background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px}
+.day{aspect-ratio:1;max-width:100%;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:700 .85rem var(--f-body);cursor:pointer}
+.day.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{margin:0}
+#h-copytext{width:100%;min-height:150px;font:400 .9rem var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.principles h3{font-size:1.08rem}
+
+@media (max-width:640px){
+  .hform{grid-template-columns:1fr}
+  .plan dl{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  #m-grid.wide{--cols:4 !important}
+  .btn{margin-left:0;width:100%}
+  .stats{gap:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .inner,.tile{transition:none}
+  .tile.miss{animation:none;outline:3px solid var(--bad)}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Gimnasio <span>Mental</span></h1>
+    <p class="lede">Regístrate, entrena, revisa tus resultados, programa tu hábito y descarga tu PDF.</p>
+    <ol class="steps" aria-label="Pasos">
+      <li><button type="button" data-go="reg"><span>1</span>Registro</button></li>
+      <li><button type="button" data-go="gym" disabled><span>2</span>Gimnasio</button></li>
+      <li><button type="button" data-go="res" disabled><span>3</span>Resultados</button></li>
+      <li><button type="button" data-go="hab" disabled><span>4</span>Mi hábito</button></li>
+      <li><button type="button" data-go="fin" disabled><span>5</span>Mi PDF</button></li>
+    </ol>
+    <p class="who" id="who" hidden></p>
+  </header>
+
+  <!-- REGISTRO -->
+  <section class="stage" id="scr-reg" aria-labelledby="reg-title">
+    <div class="intro">
+      <span class="tag">Paso 1</span>
+      <h2 id="reg-title">Antes de empezar, regístrate</h2>
+      <p>Tu nombre y tu grupo aparecerán en tu reporte PDF. Si varias personas usan esta misma computadora, los resultados de cada quien se guardan por separado.</p>
+    </div>
+    <form class="hform" id="reg-form" novalidate>
+      <div class="field"><label for="reg-name">Nombre completo</label>
+        <input id="reg-name" autocomplete="name" placeholder="Ej.: Ana López Martínez"></div>
+      <div class="field"><label for="reg-group">Grupo</label>
+        <input id="reg-group" autocomplete="off" placeholder="Ej.: 3° B"></div>
+      <p class="form-err full" id="reg-err" hidden></p>
+      <button class="btn full" type="submit">Entrar al gimnasio</button>
+    </form>
+  </section>
+
+  <!-- GIMNASIO -->
+  <div class="stage" id="scr-gym" hidden>
+  <div class="intro">
+    <span class="tag">Paso 2</span>
+    <h2>Entrena: elige un juego</h2>
+    <p>Juega los que quieras, en el orden que quieras. Cada partida se guarda en tus resultados. Cuando termines, continúa al paso 3.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Juegos">
+    <button type="button" role="tab" id="tab-schulte" data-view="schulte">Tabla de Schulte</button>
+    <button type="button" role="tab" id="tab-memorama" data-view="memorama">Memorama</button>
+    <button type="button" role="tab" id="tab-anzan" data-view="anzan">Flash Anzan</button>
+    <button type="button" role="tab" id="tab-stroop" data-view="stroop">Colores (Stroop)</button>
+    <button type="button" role="tab" id="tab-secuencias" data-view="secuencias">Secuencias</button>
+  </nav>
+
+  <!-- SCHULTE -->
+  <section class="view" id="view-schulte" role="tabpanel" aria-labelledby="tab-schulte">
+    <div class="intro">
+      <span class="tag">Atención y visión periférica</span>
+      <h2>Encuentra los números en orden</h2>
+      <p>Toca los números del 1 al último lo más rápido que puedas. Intenta fijar la vista en el centro de la tabla y localizar los números con la visión periférica, sin mover tanto los ojos.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="s-size">Tabla</label>
+        <select id="s-size">
+          <option value="25">5 × 5 · del 1 al 25</option>
+          <option value="50" selected>5 × 10 · del 1 al 50 (gigante)</option>
+        </select></div>
+      <div class="field"><label for="s-time">Tiempo</label>
+        <select id="s-time">
+          <option value="30">30 segundos</option>
+          <option value="50" selected>50 segundos</option>
+          <option value="90">90 segundos</option>
+          <option value="0">Sin límite (cronómetro)</option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="s-shuffle"> Reordenar tras cada acierto</label>
+      <button class="btn" type="button" id="s-start">Empezar</button>
+    </div>
+    <div class="hud">
+      <div class="target"><span class="muted">Busca el</span><b id="s-next">1</b></div>
+      <div class="stats">
+        <div class="stat"><b id="s-errors">0</b><small>Errores</small></div>
+        <div class="stat"><b id="s-best">—</b><small>Tu récord</small></div>
+      </div>
+      <div class="clock" id="s-clock">0:50</div>
+    </div>
+    <div class="board idle" id="s-board">
+      <div id="s-grid"></div>
+      <div class="overlay" id="s-overlay">
+        <p id="s-overlay-text">¿Puedes encontrar del 1 al 50 en 50 segundos?</p>
+        <button class="btn" type="button" id="s-start2">Empezar</button>
+      </div>
+    </div>
+    <p class="result" id="s-result" hidden></p>
+  </section>
+
+  <!-- MEMORAMA -->
+  <section class="view" id="view-memorama" role="tabpanel" aria-labelledby="tab-memorama" hidden>
+    <div class="intro">
+      <span class="tag">Memoria de trabajo visual</span>
+      <h2>Encuentra las parejas</h2>
+      <p>Voltea dos cartas por turno. Si son iguales (misma figura y mismo color) se quedan descubiertas. Ojo: hay figuras iguales en distinto color, y no cuentan como pareja.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="m-pairs">Dificultad</label>
+        <select id="m-pairs">
+          <option value="6">Fácil · 12 cartas</option>
+          <option value="8" selected>Media · 16 cartas</option>
+          <option value="12">Difícil · 24 cartas</option>
+        </select></div>
+      <div class="field"><label for="m-preview">Vista previa</label>
+        <select id="m-preview">
+          <option value="0">Sin vista previa</option>
+          <option value="3" selected>Mostrar 3 segundos</option>
+          <option value="6">Mostrar 6 segundos</option>
+        </select></div>
+      <button class="btn" type="button" id="m-deal">Repartir cartas</button>
+    </div>
+    <div class="hud">
+      <div class="stats">
+        <div class="stat"><b id="m-matched">0/8</b><small>Parejas</small></div>
+        <div class="stat"><b id="m-tries">0</b><small>Intentos</small></div>
+        <div class="stat"><b id="m-best">—</b><small>Récord (intentos)</small></div>
+      </div>
+      <div class="clock" id="m-clock">0:00</div>
+    </div>
+    <div class="board" style="max-width:640px"><div id="m-grid"></div></div>
+    <p class="result" id="m-result" hidden></p>
+  </section>
+
+  <!-- FLASH ANZAN -->
+  <section class="view" id="view-anzan" role="tabpanel" aria-labelledby="tab-anzan" hidden>
+    <div class="intro">
+      <span class="tag">Cálculo mental y concentración</span>
+      <h2>Suma los números que aparecen</h2>
+      <p>Los números aparecen uno a uno durante un instante. Ve sumando en tu cabeza y escribe el total al final. Si activas las restas, los números en rosa con signo menos se restan.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="a-digits">Cifras</label>
+        <select id="a-digits">
+          <option value="1" selected>1 cifra (1–9)</option>
+          <option value="2">2 cifras (10–99)</option>
+          <option value="3">3 cifras (100–999)</option>
+        </select></div>
+      <div class="field"><label for="a-count">Números</label>
+        <select id="a-count">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="7">7</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+        </select></div>
+      <div class="field"><label for="a-speed">Velocidad</label>
+        <select id="a-speed">
+          <option value="2000">Lenta · 2 s</option>
+          <option value="1200" selected>Normal · 1,2 s</option>
+          <option value="800">Rápida · 0,8 s</option>
+          <option value="500">Muy rápida · 0,5 s</option>
+          <option value="300">Experta · 0,3 s</option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="a-neg"> Incluir restas</label>
+      <button class="btn" type="button" id="a-start">Empezar</button>
+    </div>
+    <div class="hud">
+      <div class="stats">
+        <div class="stat"><b id="a-streak">0</b><small>Racha</small></div>
+        <div class="stat"><b id="a-score">0/0</b><small>Aciertos</small></div>
+      </div>
+    </div>
+    <div class="board" style="max-width:640px">
+      <div class="screen idle" id="a-screen">Los números aparecerán aquí. Pulsa Empezar cuando estés listo.</div>
+      <form id="a-form" hidden>
+        <label for="a-answer" style="color:#c9d3ee;font-weight:700">Total:</label>
+        <input type="number" id="a-answer" inputmode="numeric" autocomplete="off">
+        <button class="btn" type="submit">Comprobar</button>
+      </form>
+    </div>
+    <p class="result" id="a-result" hidden></p>
+  </section>
+
+  <!-- STROOP -->
+  <section class="view" id="view-stroop" role="tabpanel" aria-labelledby="tab-stroop" hidden>
+    <div class="intro">
+      <span class="tag">Control inhibitorio</span>
+      <h2>Toca el color de la tinta, no la palabra</h2>
+      <p>Aparece el nombre de un color escrito con tinta de otro color. Toca el botón del color de la tinta e ignora lo que dice la palabra. Si ves AZUL escrito en rojo, la respuesta es rojo.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="t-colors">Dificultad</label>
+        <select id="t-colors">
+          <option value="4" selected>Normal · 4 colores</option>
+          <option value="6">Difícil · 6 colores</option>
+        </select></div>
+      <div class="field"><label for="t-dur">Duración</label>
+        <select id="t-dur">
+          <option value="30" selected>30 segundos</option>
+          <option value="60">60 segundos</option>
+        </select></div>
+      <button class="btn" type="button" id="t-start">Empezar</button>
+    </div>
+    <div class="hud">
+      <div class="stats">
+        <div class="stat"><b id="t-ok">0</b><small>Aciertos</small></div>
+        <div class="stat"><b id="t-bad">0</b><small>Errores</small></div>
+        <div class="stat"><b id="t-rt">—</b><small>Reacción media</small></div>
+        <div class="stat"><b id="t-best">—</b><small>Récord</small></div>
+      </div>
+      <div class="clock" id="t-clock">0:30</div>
+    </div>
+    <div class="board" id="t-board" style="max-width:640px">
+      <div class="stroop-word idle" id="t-word">La palabra aparecerá aquí. Pulsa Empezar y responde con los botones de abajo.</div>
+    </div>
+    <div id="t-keys"></div>
+    <p class="result" id="t-result" hidden></p>
+  </section>
+
+  <!-- SECUENCIAS -->
+  <section class="view" id="view-secuencias" role="tabpanel" aria-labelledby="tab-secuencias" hidden>
+    <div class="intro">
+      <span class="tag">Memoria de trabajo espacial</span>
+      <h2>Repite la secuencia</h2>
+      <p>Varias casillas se iluminan una tras otra. Cuando terminen, tócalas en el mismo orden. Cada vez que aciertas, la secuencia crece una casilla. La mayoría de los adultos recuerda entre 5 y 7. En orden inverso, repítela de la última a la primera.</p>
+    </div>
+    <div class="controls">
+      <div class="field"><label for="q-size">Cuadrícula</label>
+        <select id="q-size">
+          <option value="3" selected>3 × 3</option>
+          <option value="4">4 × 4</option>
+        </select></div>
+      <div class="field"><label for="q-speed">Velocidad</label>
+        <select id="q-speed">
+          <option value="900">Lenta</option>
+          <option value="650" selected>Normal</option>
+          <option value="450">Rápida</option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="q-reverse"> Orden inverso</label>
+      <button class="btn" type="button" id="q-start">Empezar</button>
+    </div>
+    <div class="hud">
+      <div class="stats">
+        <div class="stat"><b id="q-level">3</b><small>Casillas en la secuencia</small></div>
+        <div class="stat"><b id="q-best">—</b><small>Récord</small></div>
+      </div>
+    </div>
+    <div class="board" style="max-width:480px">
+      <p class="q-status" id="q-status">Pulsa Empezar y observa con atención.</p>
+      <div id="q-grid"></div>
+    </div>
+    <p class="result" id="q-result" hidden></p>
+  </section>
+  <div class="navrow"><button type="button" class="linkbtn" data-go="reg">← Cambiar registro</button><button class="btn" type="button" data-go="res">Ver mis resultados →</button></div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <section class="block stage" id="resultados" aria-labelledby="r-title" hidden>
+    <div class="intro">
+      <span class="tag">Paso 3 · Tu perfil</span>
+      <h2 id="r-title">Tus resultados por proceso psicológico</h2>
+      <p>Cada juego pone a trabajar un proceso psicológico básico. Aquí se reúnen tus tiempos de reacción, aciertos y tu curva de aprendizaje. Los datos se guardan solo en este navegador. Los valores de referencia son orientativos para adultos y no sustituyen una evaluación profesional.</p>
+    </div>
+    <div class="tiles">
+      <div class="tilebox"><b id="r-sessions">0</b><small>Partidas jugadas</small></div>
+      <div class="tilebox"><b id="r-days">0</b><small>Días practicados</small></div>
+      <div class="tilebox"><b id="r-streak">0</b><small>Racha de días</small></div>
+      <div class="tilebox"><b id="r-tried">0/6</b><small>Pruebas realizadas</small></div>
+    </div>
+
+    <h3 class="sub">Prueba de tiempo de reacción simple</h3>
+    <p class="hint">Toca el recuadro para empezar. Cuando se ponga verde, tócalo lo más rápido que puedas. Son 5 intentos; si tocas antes del verde, ese intento se repite.</p>
+    <button type="button" id="rt-box">Toca aquí para empezar</button>
+    <p class="hint" id="rt-list"></p>
+
+    <h3 class="sub">Procesos psicológicos básicos</h3>
+    <div class="cards" id="r-procs"></div>
+
+    <h3 class="sub">Procesos de aprendizaje en tu práctica</h3>
+    <div class="cards">
+      <article class="card2"><span class="tag">Curva de práctica</span><h3>Mejoras rápido al inicio y luego más despacio</h3>
+        <p>Las primeras sesiones dan los saltos más grandes; después la mejora se vuelve pequeña pero constante. Que el avance se haga lento no significa que dejaste de aprender.</p>
+        <p class="hint" id="r-curve">Juega cada prueba al menos dos veces para ver tu propia curva.</p></article>
+      <article class="card2"><span class="tag">Práctica distribuida</span><h3>Poco y seguido gana a mucho de golpe</h3>
+        <p>Diez minutos diarios consolidan más que una hora un solo día (efecto de espaciado). El sueño entre sesiones ayuda a fijar lo practicado.</p>
+        <p class="hint" id="r-spaced"></p></article>
+      <article class="card2"><span class="tag">Retroalimentación y refuerzo</span><h3>Saber al instante si acertaste</h3>
+        <p>Cada juego te dice de inmediato si lo hiciste bien. Esa respuesta inmediata funciona como refuerzo: la conducta que se premia rápido tiende a repetirse.</p></article>
+      <article class="card2"><span class="tag">Automatización</span><h3>De esfuerzo consciente a respuesta fluida</h3>
+        <p>Al principio piensas cada paso (fase cognitiva), luego lo haces con menos errores (fase asociativa) y al final casi sin esfuerzo (fase autónoma). En Schulte y Stroop se nota cuando bajan tus tiempos.</p></article>
+      <article class="card2"><span class="tag">Atención y codificación</span><h3>Sin atención no hay memoria</h3>
+        <p>Solo se aprende lo que se atiende. Practica sin el celular cerca y en un horario fijo: menos interrupciones significan mejor codificación.</p></article>
+      <article class="card2"><span class="tag">Transferencia</span><h3>Lo que mejora en el juego no siempre pasa a la vida</h3>
+        <p>Mejorar en una prueba no garantiza mejorar en todo. Úsalas como calentamiento y combínalas con hábitos reales: dormir bien, moverte y aprender cosas nuevas.</p></article>
+    </div>
+    <button type="button" class="linkbtn" id="r-reset">Borrar mi historial</button>
+    <div class="navrow"><button type="button" class="linkbtn" data-go="gym">← Seguir entrenando</button><button class="btn" type="button" data-go="hab">Programar mi hábito →</button></div>
+  </section>
+
+  <!-- HÁBITO -->
+  <section class="block stage" id="habito" aria-labelledby="h-title" hidden>
+    <div class="intro">
+      <span class="tag">Paso 4 · Disciplina</span>
+      <h2 id="h-title">Programa tu meta o hábito en 1 minuto</h2>
+      <p>Completa las piezas del bucle del hábito (señal, acción, recompensa) y la página arma un plan con un calendario de 4 semanas para marcar tus días. Tus respuestas se quedan en este navegador.</p>
+    </div>
+    <form class="hform" id="h-form" novalidate>
+      <div class="field full"><label>¿Sin ideas? Empieza con uno de estos:</label>
+        <div class="chips">
+          <button type="button" class="chip" data-p="mente">Entrenar mi mente</button>
+          <button type="button" class="chip" data-p="leer">Leer diario</button>
+          <button type="button" class="chip" data-p="caminar">Caminar diario</button>
+          <button type="button" class="chip" data-p="estudiar">Estudiar con enfoque</button>
+          <button type="button" class="chip" data-p="diario">Diario nocturno</button>
+        </div></div>
+      <div class="field"><label for="h-habit">¿Qué hábito o meta quieres crear?</label>
+        <input id="h-habit" placeholder="Ej.: leer 10 minutos"><p class="hint">En presente y concreto: lo que harás, no lo que evitarás.</p></div>
+      <div class="field"><label for="h-cue">¿Después de qué lo harás? (tu señal)</label>
+        <input id="h-cue" placeholder="Ej.: desayunar"><p class="hint">Algo que ya haces todos los días, sin falta.</p></div>
+      <div class="field"><label for="h-where">¿Dónde?</label>
+        <input id="h-where" placeholder="Ej.: en la mesa de la cocina"><p class="hint">Un lugar específico hace la señal más fuerte.</p></div>
+      <div class="field"><label for="h-mini">Tu versión de 2 minutos</label>
+        <input id="h-mini" placeholder="Ej.: leer una página"><p class="hint">La versión mínima para los días difíciles. Hacerla cuenta como cumplir.</p></div>
+      <div class="field"><label for="h-reward">Tu recompensa inmediata</label>
+        <input id="h-reward" placeholder="Ej.: marcar mi calendario y tomar mi café tranquila"><p class="hint">Algo pequeño y agradable, justo al terminar.</p></div>
+      <div class="field"><label for="h-identity">¿Qué tipo de persona quieres ser?</label>
+        <input id="h-identity" placeholder="Ej.: lee todos los días"><p class="hint">Completa la frase «Soy una persona que…».</p></div>
+      <p class="form-err full" id="h-err" hidden></p>
+      <button class="btn full" type="submit">Crear mi plan</button>
+    </form>
+
+    <div class="plan" id="h-plan" hidden>
+      <h3>Mi plan de hábito</h3>
+      <p class="intention" id="h-intention"></p>
+      <dl id="h-dl"></dl>
+      <div><b>Marca cada día que cumplas</b> <span class="muted" id="h-count"></span></div>
+      <div class="days" id="h-days"></div>
+      <div class="row">
+        <button type="button" class="btn" id="h-copy">Copiar mi plan</button>
+        <button type="button" class="linkbtn" id="h-clear">Borrar plan</button>
+      </div>
+      <textarea id="h-copytext" readonly hidden aria-label="Texto del plan para copiar"></textarea>
+    </div>
+
+    <h3 class="sub">Disciplina sin depender de la motivación</h3>
+    <p class="hint">La motivación sube y baja. La disciplina es lo que preparas para los días en que no llega.</p>
+    <div class="cards principles">
+      <article class="card2"><h3>1. Prepara el entorno</h3><p>Deja a la vista lo que quieres hacer y aleja lo que te distrae. Es más fácil cambiar las cosas de lugar que resistir tentaciones todo el día.</p></article>
+      <article class="card2"><h3>2. Empieza en 2 minutos</h3><p>Un hábito primero tiene que existir, aunque sea en miniatura: una página, una sentadilla, una ronda de juego. Después crece.</p></article>
+      <article class="card2"><h3>3. Encadénalo a otro hábito</h3><p>Usa la fórmula <b>«Después de [lo que ya hago], haré [mi hábito nuevo]»</b>. La rutina vieja jala a la nueva.</p></article>
+      <article class="card2"><h3>4. Nunca falles dos veces</h3><p>Fallar un día es un accidente; dos seguidos empiezan otro hábito. Si ayer fallaste, hoy haz al menos tu versión de 2 minutos.</p></article>
+      <article class="card2"><h3>5. Piensa en quién quieres ser</h3><p>«Quiero leer 12 libros» es una meta; «soy una persona que lee» es una identidad. Cada vez que cumples, sumas evidencia a favor de esa persona.</p></article>
+      <article class="card2"><h3>6. Haz visible tu avance</h3><p>Marca tus días en el calendario de arriba. Una vez por semana pregúntate qué funcionó, qué estorbó y qué ajustas. Sin castigos, solo ajustes.</p></article>
+    </div>
+    <div class="navrow"><button type="button" class="linkbtn" data-go="res">← Mis resultados</button><button class="btn" type="button" data-go="fin">Terminar y obtener mi PDF →</button></div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="block stage" id="scr-final" aria-labelledby="f-title" hidden>
+    <div class="intro">
+      <span class="tag">Paso 5</span>
+      <h2 id="f-title">¡Terminaste!</h2>
+      <p>Descarga tu reporte en PDF. Incluye tus resultados por proceso psicológico, tus tiempos de reacción, tu plan de hábito y una lista para dar seguimiento durante una semana. Ábrelo para imprimirlo o guardarlo.</p>
+    </div>
+    <div class="card2">
+      <h3>Tu reporte incluirá</h3>
+      <ul id="f-list"></ul>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="f-pdf">Descargar mi PDF</button>
+    </div>
+    <p class="hint" id="f-msg" role="status"></p>
+    <div class="navrow"><button type="button" class="linkbtn" data-go="hab">← Volver a mi hábito</button><button type="button" class="linkbtn" id="f-new">Registrar a otra persona</button></div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+/* Cada persona registrada guarda sus datos con su propio prefijo */
+let UKEY = '';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(UKEY + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(UKEY + k, JSON.stringify(v)); } catch(e){} }
+};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const mean = a => a.length ? a.reduce((x,y) => x+y, 0) / a.length : null;
+function median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+const last = a => a[a.length-1];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Historial de partidas (solo en este navegador) */
+const H = {
+  load(){ return store.get('gm-hist') || {}; },
+  add(game, rec){
+    const h = H.load(); rec.d = Date.now();
+    (h[game] = h[game] || []).push(rec);
+    if(h[game].length > 40) h[game] = h[game].slice(-40);
+    store.set('gm-hist', h); renderResults();
+  }
+};
+
+/* ---------- Navegación ---------- */
+const VIEWS = ['schulte','memorama','anzan','stroop','secuencias'];
+function show(v){
+  if(!VIEWS.includes(v)) v='schulte';
+  VIEWS.forEach(x => {
+    $('#view-'+x).hidden = x!==v;
+    $('#tab-'+x).setAttribute('aria-selected', String(x===v));
+  });
+  if(v!=='anzan' && A.flashing) aStop();
+  if(v!=='stroop' && T.running) tEnd(false);
+  if(v!=='secuencias' && Q.active) qStop();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+
+/* ---------- Tabla de Schulte ---------- */
+const S = { n:50, order:[], found:new Set(), next:1, errors:0, running:false, t0:0, limit:50, timer:null };
+const sGrid = $('#s-grid'), sBoard = $('#s-board');
+function sRender(){
+  sGrid.innerHTML = '';
+  S.order.forEach(num => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile c' + (1 + Math.floor(Math.random()*6));
+    b.textContent = num; b.dataset.n = num;
+    if(S.found.has(num)) b.classList.add('found');
+    sGrid.appendChild(b);
+  });
+}
+function sNew(){
+  S.n = +$('#s-size').value;
+  S.order = shuffle(Array.from({length:S.n}, (_,i) => i+1));
+  S.found = new Set(); S.next = 1; S.errors = 0;
+  $('#s-next').textContent = '1'; $('#s-errors').textContent = '0';
+  sRender(); sBest();
+}
+function sBest(){
+  const b = store.get('schulte-best-'+S.n);
+  $('#s-best').textContent = b ? b.toFixed(1)+' s' : '—';
+}
+function sIdleText(){
+  const lim = +$('#s-time').value, n = +$('#s-size').value;
+  $('#s-overlay-text').textContent = lim ? `¿Puedes encontrar del 1 al ${n} en ${lim} segundos?` : `Encuentra del 1 al ${n} lo más rápido posible.`;
+  $('#s-clock').textContent = fmt(lim);
+  $('#s-clock').classList.remove('warn');
+}
+function sStart(){
+  clearInterval(S.timer);
+  sNew();
+  S.limit = +$('#s-time').value;
+  S.running = true; S.t0 = performance.now(); S.taps = [];
+  sBoard.classList.remove('idle'); $('#s-overlay').hidden = true;
+  $('#s-result').hidden = true;
+  $('#s-start').textContent = 'Reiniciar';
+  S.timer = setInterval(sTick, 100); sTick();
+}
+function sTick(){
+  const el = (performance.now() - S.t0)/1000, c = $('#s-clock');
+  if(S.limit){
+    const rem = S.limit - el;
+    c.textContent = fmt(Math.ceil(rem));
+    c.classList.toggle('warn', rem <= 10);
+    if(rem <= 0) sFinish(false);
+  } else c.textContent = fmt(el);
+}
+function sFinish(done){
+  if(!S.running) return;
+  S.running = false; clearInterval(S.timer);
+  const el = (performance.now() - S.t0)/1000;
+  const stamps = [S.t0, ...S.taps], gaps = [];
+  for(let i=1;i<stamps.length;i++) gaps.push(stamps[i]-stamps[i-1]);
+  H.add('schulte', { n:S.n, done, time:el, reached:S.next-1, errors:S.errors, perNum:median(gaps) });
+  const r = $('#s-result'); r.hidden = false;
+  if(done){
+    const key = 'schulte-best-'+S.n, prev = store.get(key);
+    const rec = !prev || el < prev;
+    if(rec) store.set(key, el);
+    r.className = 'result ok';
+    r.textContent = `¡Completado! Del 1 al ${S.n} en ${el.toFixed(1)} s con ${S.errors} ${S.errors===1?'error':'errores'}.` + (rec ? ' Nuevo récord.' : ` Tu récord es ${prev.toFixed(1)} s.`);
+    sBest();
+  } else {
+    r.className = 'result bad';
+    r.textContent = `Se acabó el tiempo. Llegaste hasta el ${S.next-1} de ${S.n}. Errores: ${S.errors}.`;
+  }
+  $('#s-start').textContent = 'Jugar otra vez';
+}
+sGrid.addEventListener('click', e => {
+  const b = e.target.closest('.tile');
+  if(!b || !S.running) return;
+  const num = +b.dataset.n;
+  if(num === S.next){
+    S.found.add(num); b.classList.add('found'); S.next++; S.taps.push(performance.now());
+    $('#s-next').textContent = S.next <= S.n ? S.next : '✓';
+    if(S.next > S.n) return sFinish(true);
+    if($('#s-shuffle').checked){ shuffle(S.order); sRender(); }
+  } else if(!S.found.has(num)){
+    S.errors++; $('#s-errors').textContent = S.errors;
+    b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss');
+  }
+});
+$('#s-start').addEventListener('click', sStart);
+$('#s-start2').addEventListener('click', sStart);
+['#s-size','#s-time'].forEach(id => $(id).addEventListener('change', () => {
+  if(S.running) return;
+  sNew(); sIdleText();
+  sBoard.classList.add('idle'); $('#s-overlay').hidden = false;
+}));
+
+/* ---------- Memorama ---------- */
+const COLORS = ['#3b82f6','#22a861','#e8508a','#f08a24','#8b5cf6','#14b8a6'];
+const SHAPES = {
+  circle: c => `<circle cx="50" cy="50" r="36" fill="${c}"/>`,
+  square: c => `<rect x="16" y="16" width="68" height="68" rx="10" fill="${c}"/>`,
+  triangle: c => `<polygon points="50,12 90,86 10,86" fill="${c}"/>`,
+  diamond: c => `<polygon points="50,6 90,50 50,94 10,50" fill="${c}"/>`,
+  star: c => `<polygon points="50,6 62,38 96,38 69,58 79,92 50,72 21,92 31,58 4,38 38,38" fill="${c}"/>`,
+  hexagon: c => `<polygon points="50,8 87,29 87,71 50,92 13,71 13,29" fill="${c}"/>`,
+  ring: c => `<circle cx="50" cy="50" r="31" fill="none" stroke="${c}" stroke-width="15"/>`,
+  plus: c => `<path d="M37 10h26v27h27v26H63v27H37V63H10V37h27z" fill="${c}"/>`,
+  moon: c => `<path d="M64 8a42 42 0 1 0 28 68A34 34 0 1 1 64 8z" fill="${c}"/>`,
+  drop: c => `<path d="M50 6C50 6 18 46 18 64a32 32 0 0 0 64 0C82 46 50 6 50 6z" fill="${c}"/>`
+};
+const M = { cards:[], open:[], lock:false, tries:0, matched:0, pairs:8, t0:0, timer:null, token:0 };
+const mGrid = $('#m-grid');
+function mDeal(){
+  const my = ++M.token;
+  clearInterval(M.timer); M.t0 = 0;
+  M.pairs = +$('#m-pairs').value;
+  M.open = []; M.tries = 0; M.matched = 0; M.lock = false;
+  const combos = [];
+  Object.keys(SHAPES).forEach(s => COLORS.forEach((c,i) => combos.push({key:s+i, svg:SHAPES[s](c)})));
+  const picked = shuffle(combos).slice(0, M.pairs);
+  M.cards = shuffle([...picked, ...picked]);
+  mGrid.style.setProperty('--cols', M.pairs===12 ? 6 : 4);
+  mGrid.classList.toggle('wide', M.pairs===12);
+  mGrid.innerHTML = M.cards.map((c,i) =>
+    `<button type="button" class="card" data-i="${i}" aria-label="Carta ${i+1}"><span class="inner"><span class="back"></span><span class="face"><svg viewBox="0 0 100 100" aria-hidden="true">${c.svg}</svg></span></span></button>`
+  ).join('');
+  $('#m-result').hidden = true;
+  $('#m-clock').textContent = '0:00';
+  mStats();
+  const pv = +$('#m-preview').value;
+  if(pv){
+    M.lock = true;
+    mGrid.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+    setTimeout(() => {
+      if(my !== M.token) return;
+      mGrid.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+      M.lock = false;
+    }, pv*1000);
+  }
+}
+function mStats(){
+  $('#m-matched').textContent = M.matched + '/' + M.pairs;
+  $('#m-tries').textContent = M.tries;
+  const b = store.get('memo-best-'+M.pairs);
+  $('#m-best').textContent = b ? b : '—';
+}
+mGrid.addEventListener('click', e => {
+  const el = e.target.closest('.card');
+  if(!el || M.lock) return;
+  if(el.classList.contains('open') || el.classList.contains('done')) return;
+  if(!M.t0){
+    M.t0 = performance.now();
+    M.timer = setInterval(() => { $('#m-clock').textContent = fmt((performance.now()-M.t0)/1000); }, 250);
+  }
+  el.classList.add('open');
+  M.open.push(el);
+  if(M.open.length < 2) return;
+  M.tries++;
+  const [a,b] = M.open;
+  if(M.cards[a.dataset.i].key === M.cards[b.dataset.i].key){
+    a.classList.add('done'); b.classList.add('done');
+    a.classList.remove('open'); b.classList.remove('open');
+    M.open = []; M.matched++;
+    mStats();
+    if(M.matched === M.pairs) mWin();
+  } else {
+    M.lock = true; mStats();
+    const my = M.token;
+    setTimeout(() => {
+      if(my !== M.token) return;
+      a.classList.remove('open'); b.classList.remove('open');
+      M.open = []; M.lock = false;
+    }, 850);
+  }
+});
+function mWin(){
+  clearInterval(M.timer);
+  const el = (performance.now()-M.t0)/1000;
+  const key = 'memo-best-'+M.pairs, prev = store.get(key);
+  const rec = !prev || M.tries < prev;
+  if(rec) store.set(key, M.tries);
+  H.add('memo', { pairs:M.pairs, tries:M.tries, time:el, eff:M.pairs/M.tries });
+  const r = $('#m-result'); r.hidden = false; r.className = 'result ok';
+  const perfect = M.tries === M.pairs;
+  r.textContent = `¡Listo! ${M.pairs} parejas en ${M.tries} intentos y ${fmt(el)}.` +
+    (perfect ? ' Memoria perfecta.' : '') + (rec ? ' Nuevo récord.' : ` Tu récord: ${prev} intentos.`);
+  mStats();
+}
+$('#m-deal').addEventListener('click', mDeal);
+['#m-pairs'].forEach(id => $(id).addEventListener('change', mDeal));
+
+/* ---------- Flash Anzan ---------- */
+const A = { token:0, seq:[], total:0, streak:0, ok:0, n:0, flashing:false };
+const scr = $('#a-screen');
+function aGen(){
+  const d = +$('#a-digits').value, c = +$('#a-count').value, neg = $('#a-neg').checked;
+  const lo = d===1 ? 1 : 10**(d-1), hi = 10**d - 1;
+  const seq = []; let tot = 0;
+  for(let i=0;i<c;i++){
+    let x = lo + Math.floor(Math.random()*(hi-lo+1));
+    if(seq.length && x === Math.abs(seq[seq.length-1])) x = x===hi ? lo : x+1;
+    if(neg && i>0 && tot - x >= 0 && Math.random() < 0.4) x = -x;
+    seq.push(x); tot += x;
+  }
+  return { seq, tot };
+}
+function aIdle(msg){ scr.className = 'screen idle'; scr.textContent = msg; }
+function aStop(){
+  A.token++; A.flashing = false;
+  $('#a-form').hidden = true;
+  aIdle('Ronda detenida. Pulsa Empezar para una nueva.');
+  $('#a-start').textContent = 'Empezar';
+}
+async function aStart(){
+  const my = ++A.token;
+  const g = aGen(); A.seq = g.seq; A.total = g.tot;
+  const sp = +$('#a-speed').value;
+  A.cfg = { digits:+$('#a-digits').value, speed:sp };
+  A.flashing = true;
+  $('#a-form').hidden = true; $('#a-result').hidden = true;
+  $('#a-start').textContent = 'Reiniciar';
+  scr.className = 'screen count';
+  for(const k of ['3','2','1']){
+    if(my !== A.token) return;
+    scr.textContent = k; await wait(600);
+  }
+  if(my !== A.token) return;
+  scr.textContent = ''; await wait(350);
+  for(const x of A.seq){
+    if(my !== A.token) return;
+    scr.className = 'screen' + (x<0 ? ' neg' : '');
+    scr.textContent = x<0 ? '−' + (-x) : String(x);
+    await wait(sp*0.8);
+    if(my !== A.token) return;
+    scr.textContent = '';
+    await wait(Math.max(120, sp*0.2));
+  }
+  if(my !== A.token) return;
+  A.flashing = false;
+  scr.className = 'screen ask'; scr.textContent = '?'; A.askAt = performance.now();
+  $('#a-form').hidden = false;
+  const inp = $('#a-answer'); inp.value = ''; inp.focus();
+}
+$('#a-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = parseInt($('#a-answer').value, 10);
+  if(Number.isNaN(v)) { $('#a-answer').focus(); return; }
+  const ok = v === A.total;
+  A.n++; if(ok){ A.ok++; A.streak++; } else A.streak = 0;
+  H.add('anzan', { ok, digits:A.cfg.digits, count:A.seq.length, speed:A.cfg.speed, rt:performance.now()-A.askAt });
+  $('#a-streak').textContent = A.streak;
+  $('#a-score').textContent = A.ok + '/' + A.n;
+  $('#a-form').hidden = true;
+  scr.className = 'screen ' + (ok ? 'ask' : 'neg'); scr.textContent = A.total;
+  const expr = A.seq.map((x,i) => i===0 ? String(x) : (x<0 ? '− ' + (-x) : '+ ' + x)).join(' ');
+  const r = $('#a-result'); r.hidden = false; r.className = 'result ' + (ok ? 'ok' : 'bad');
+  r.innerHTML = (ok ? '¡Correcto! ' : `Casi. Escribiste ${v}; la respuesta era ${A.total}. `) +
+    `<span class="seq muted">${expr} = ${A.total}</span>`;
+  $('#a-start').textContent = 'Siguiente ronda';
+});
+$('#a-start').addEventListener('click', aStart);
+
+/* ---------- Stroop ---------- */
+const TC = [
+  {n:'ROJO', c:'#ff5252'}, {n:'AZUL', c:'#4d8dff'}, {n:'VERDE', c:'#2ecc71'},
+  {n:'AMARILLO', c:'#ffd23f'}, {n:'MORADO', c:'#b47dff'}, {n:'NARANJA', c:'#ff8c1a'}
+];
+const T = { running:false, timer:null, t0:0, dur:30, ok:0, bad:0, rts:[], shown:0, ink:-1, word:-1, k:4 };
+const tWord = $('#t-word'), tKeys = $('#t-keys'), tBoard = $('#t-board');
+function tKeysRender(disabled){
+  T.k = +$('#t-colors').value;
+  const idx = shuffle([...Array(T.k).keys()]);
+  tKeys.style.gridTemplateColumns = `repeat(${T.k===4 ? 2 : 3},1fr)`;
+  tKeys.innerHTML = idx.map(i =>
+    `<button type="button" class="key" data-c="${i}" style="--k:${TC[i].c}"${disabled ? ' disabled' : ''}>${TC[i].n[0] + TC[i].n.slice(1).toLowerCase()}</button>`
+  ).join('');
+}
+function tKey(){ return 'stroop-best-' + T.k + '-' + (+$('#t-dur').value); }
+function tStats(){
+  $('#t-ok').textContent = T.ok; $('#t-bad').textContent = T.bad;
+  $('#t-rt').textContent = T.rts.length ? (T.rts.reduce((a,b)=>a+b,0)/T.rts.length/1000).toFixed(2)+' s' : '—';
+  const b = store.get(tKey()); $('#t-best').textContent = b ? b : '—';
+}
+function tNext(){
+  let w, ink, guard = 0;
+  do {
+    w = Math.floor(Math.random()*T.k);
+    if(Math.random() < 0.25) ink = w;
+    else { do { ink = Math.floor(Math.random()*T.k); } while(ink === w); }
+  } while(w === T.word && ink === T.ink && ++guard < 10);
+  T.word = w; T.ink = ink;
+  tWord.className = 'stroop-word';
+  tWord.textContent = TC[w].n;
+  tWord.style.color = TC[ink].c;
+  T.shown = performance.now();
+}
+function tStart(){
+  clearInterval(T.timer);
+  tKeysRender(false);
+  T.dur = +$('#t-dur').value; T.ok = 0; T.bad = 0; T.rts = []; T.trials = []; T.word = -1; T.ink = -1;
+  T.running = true; T.t0 = performance.now();
+  $('#t-result').hidden = true; $('#t-start').textContent = 'Reiniciar';
+  tStats(); tNext();
+  T.timer = setInterval(tTick, 100); tTick();
+}
+function tTick(){
+  const rem = T.dur - (performance.now() - T.t0)/1000, c = $('#t-clock');
+  c.textContent = fmt(Math.ceil(rem)); c.classList.toggle('warn', rem <= 5);
+  if(rem <= 0) tEnd(true);
+}
+function tEnd(showResult){
+  if(!T.running) return;
+  T.running = false; clearInterval(T.timer);
+  tKeys.querySelectorAll('.key').forEach(k => k.disabled = true);
+  tWord.className = 'stroop-word idle'; tWord.style.color = '';
+  $('#t-start').textContent = 'Jugar otra vez';
+  if(!showResult){ tWord.textContent = 'Ronda detenida. Pulsa Empezar para una nueva.'; return; }
+  tWord.textContent = '¡Tiempo!';
+  const total = T.ok + T.bad, acc = total ? Math.round(T.ok/total*100) : 0;
+  const key = tKey(), prev = store.get(key), rec = T.ok > 0 && (!prev || T.ok > prev);
+  if(rec) store.set(key, T.ok);
+  if(total){
+    const rc = mean(T.trials.filter(t => t.good && t.cong).map(t => t.rt));
+    const ri = mean(T.trials.filter(t => t.good && !t.cong).map(t => t.rt));
+    H.add('stroop', { ok:T.ok, bad:T.bad, acc, rt:mean(T.rts), rtC:rc, rtI:ri, interf:(rc!=null && ri!=null) ? ri-rc : null, k:T.k });
+  }
+  const r = $('#t-result'); r.hidden = false; r.className = 'result ' + (acc >= 80 ? 'ok' : 'bad');
+  r.textContent = `${T.ok} aciertos y ${T.bad} errores en ${T.dur} s (precisión ${acc}%).` +
+    (T.rts.length ? ` Reacción media: ${$('#t-rt').textContent}.` : '') +
+    (rec ? ' Nuevo récord.' : prev ? ` Tu récord: ${prev} aciertos.` : '');
+  tStats();
+}
+tKeys.addEventListener('click', e => {
+  const b = e.target.closest('.key');
+  if(!b || !T.running) return;
+  const good = +b.dataset.c === T.ink;
+  const rt = performance.now() - T.shown;
+  if(good){ T.ok++; T.rts.push(rt); } else T.bad++;
+  T.trials.push({ rt, cong:T.word===T.ink, good });
+  tBoard.classList.remove('flash-ok','flash-bad'); void tBoard.offsetWidth;
+  tBoard.classList.add(good ? 'flash-ok' : 'flash-bad');
+  clearTimeout(T.fl); T.fl = setTimeout(() => tBoard.classList.remove('flash-ok','flash-bad'), 200);
+  tStats(); tNext();
+});
+$('#t-start').addEventListener('click', tStart);
+['#t-colors','#t-dur'].forEach(id => $(id).addEventListener('change', () => {
+  if(T.running) return;
+  tKeysRender(true); tStats();
+  $('#t-clock').textContent = fmt(+$('#t-dur').value);
+}));
+
+/* ---------- Secuencias (bloques) ---------- */
+const Q = { token:0, seq:[], pos:0, accepting:false, active:false, n:3, rev:false };
+const qGrid = $('#q-grid'), qStatus = $('#q-status');
+function qRender(){
+  Q.n = +$('#q-size').value;
+  qGrid.style.setProperty('--n', Q.n);
+  qGrid.innerHTML = Array.from({length:Q.n*Q.n}, (_,i) => `<button type="button" class="cell" data-i="${i}" aria-label="Casilla ${i+1}"></button>`).join('');
+}
+function qKey(){ return 'corsi-best-' + (+$('#q-size').value) + ($('#q-reverse').checked ? '-inv' : ''); }
+function qBest(){ const b = store.get(qKey()); $('#q-best').textContent = b ? b : '—'; }
+function qAdd(){
+  let x;
+  do { x = Math.floor(Math.random()*Q.n*Q.n); } while(Q.seq.length && x === Q.seq[Q.seq.length-1]);
+  Q.seq.push(x);
+}
+function qFlash(c, cls){ c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 260); }
+async function qStart(){
+  const my = ++Q.token;
+  qRender();
+  Q.rev = $('#q-reverse').checked; Q.active = true;
+  Q.seq = []; for(let i=0;i<3;i++) qAdd();
+  $('#q-result').hidden = true; $('#q-start').textContent = 'Reiniciar';
+  qBest();
+  qPlay(my);
+}
+async function qPlay(my){
+  Q.accepting = false; Q.pos = 0;
+  $('#q-level').textContent = Q.seq.length;
+  qStatus.textContent = 'Observa…';
+  const sp = +$('#q-speed').value, cells = qGrid.children;
+  await wait(600);
+  for(const i of Q.seq){
+    if(my !== Q.token) return;
+    cells[i].classList.add('on'); await wait(sp);
+    cells[i].classList.remove('on'); await wait(sp*0.35);
+  }
+  if(my !== Q.token) return;
+  Q.accepting = true;
+  qStatus.textContent = Q.rev ? 'Tu turno: de la última a la primera' : 'Tu turno: repite en el mismo orden';
+}
+function qStop(){
+  Q.token++; Q.accepting = false; Q.active = false;
+  qRender();
+  qStatus.textContent = 'Ronda detenida. Pulsa Empezar para una nueva.';
+  $('#q-start').textContent = 'Empezar';
+}
+qGrid.addEventListener('click', e => {
+  const c = e.target.closest('.cell');
+  if(!c || !Q.accepting) return;
+  const i = +c.dataset.i, L = Q.seq.length;
+  const exp = Q.rev ? Q.seq[L-1-Q.pos] : Q.seq[Q.pos];
+  if(i === exp){
+    qFlash(c, 'hit'); Q.pos++;
+    if(Q.pos === L){
+      Q.accepting = false;
+      const prev = store.get(qKey());
+      if(!prev || L > prev) store.set(qKey(), L);
+      qBest();
+      qStatus.textContent = '¡Bien! Ahora una casilla más…';
+      const my = Q.token;
+      setTimeout(() => { if(my !== Q.token) return; qAdd(); qPlay(my); }, 900);
+    }
+  } else {
+    Q.accepting = false; Q.active = false;
+    c.classList.add('wrong'); qGrid.children[exp].classList.add('show');
+    qStatus.textContent = 'Fallaste. La casilla verde era la correcta.';
+    const done = L - 1, r = $('#q-result');
+    H.add('seq', { span:done, rev:Q.rev, n:Q.n });
+    r.hidden = false; r.className = 'result ' + (done >= 5 ? 'ok' : 'bad');
+    const best = store.get(qKey());
+    r.textContent = (done >= 3 ? `Recordaste secuencias de hasta ${done} casillas.` : 'No completaste la primera secuencia de 3 casillas. Prueba con velocidad lenta.') +
+      (best ? ` Tu récord: ${best}.` : '');
+    $('#q-start').textContent = 'Jugar otra vez';
+  }
+});
+$('#q-start').addEventListener('click', qStart);
+['#q-size','#q-reverse'].forEach(id => $(id).addEventListener('change', () => {
+  if(Q.active) return;
+  qRender(); qBest();
+}));
+
+/* ---------- Resultados ---------- */
+const sec = v => (v/1000).toFixed(2).replace('.', ',') + ' s';
+const msf = v => Math.round(v) + ' ms';
+const pct = v => Math.round(v) + '%';
+function spark(vals, better, f){
+  if(vals.length < 2) return '<p class="hint">Juega al menos 2 veces para ver tu curva de aprendizaje.</p>';
+  const W = 260, Hh = 58, p = 4, n = vals.length;
+  const min = Math.min(...vals), max = Math.max(...vals), rng = (max - min) || 1;
+  const x = i => p + i*(W-2*p)/(n-1), y = v => Hh - p - (v-min)/rng*(Hh-2*p);
+  const pts = vals.map((v,i) => x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const area = `M${x(0)},${Hh-p} L${pts.split(' ').join(' L')} L${x(n-1)},${Hh-p} Z`;
+  const step = (W-2*p)/(n-1);
+  const hits = vals.map((v,i) => `<rect class="hit" x="${(x(i)-step/2).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${Hh}"><title>Partida ${i+1}: ${f(v)}</title></rect>`).join('');
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Curva de ${n} partidas, de ${f(vals[0])} a ${f(vals[n-1])}">
+    <line class="base" x1="0" x2="${W}" y1="${Hh-p}" y2="${Hh-p}"/><path class="area" d="${area}"/><polyline class="line" points="${pts}"/>${hits}</svg>
+    <div class="spark-cap"><span>Partida 1</span><span>${better==='low' ? 'más bajo = mejor' : 'más alto = mejor'}</span><span>Partida ${n}</span></div></div>`;
+}
+function change(vals, better){
+  if(vals.length < 2) return null;
+  const first = vals[0], recent = mean(vals.slice(-3));
+  if(!first) return recent > first ? 100 : 0;
+  return Math.round((better==='low' ? (first-recent)/first : (recent-first)/first) * 100);
+}
+function trend(vals, better){
+  const c = change(vals, better);
+  if(c === null) return '';
+  if(c >= 3) return `<p class="trend up">▲ Mejoraste ${c}% respecto a tu primera partida.</p>`;
+  if(c <= -3) return `<p class="trend down">▼ ${-c}% por debajo de tu primera partida. Descansa y vuelve a intentarlo.</p>`;
+  return '<p class="trend">Estable respecto a tu primera partida.</p>';
+}
+function procCard(o){
+  const body = o.vals.length
+    ? `<div><div class="big">${o.main}</div><small class="muted">${o.mainLabel}</small></div><ul>${o.lines.map(l => `<li>${l}</li>`).join('')}</ul>${spark(o.vals, o.better, o.f)}${trend(o.vals, o.better)}`
+    : `<p class="empty">Aún no hay datos. ${o.empty}</p>`;
+  return `<article class="card2"><span class="tag">${o.proc}</span><h3>${o.title}</h3><p class="hint">Se mide con: ${o.game}</p>${body}<p class="ref"><b>Referencia:</b> ${o.ref}</p></article>`;
+}
+let RES = null;
+const GAME_NAMES = { schulte:'Schulte', memo:'Memorama', anzan:'Flash Anzan', stroop:'Stroop', seq:'Secuencias', rt:'Reacción simple' };
+function renderResults(){
+  const h = H.load();
+  const all = Object.values(h).flat();
+  const days = new Set(all.map(r => new Date(r.d).toDateString()));
+  let streak = 0; const d = new Date();
+  if(!days.has(d.toDateString())) d.setDate(d.getDate()-1);
+  while(days.has(d.toDateString())){ streak++; d.setDate(d.getDate()-1); }
+  $('#r-sessions').textContent = all.length;
+  $('#r-days').textContent = days.size;
+  $('#r-streak').textContent = streak;
+  const tried = Object.keys(GAME_NAMES).filter(k => (h[k]||[]).length).length;
+  $('#r-tried').textContent = tried + '/6';
+  $('#r-spaced').textContent = days.size ? `Llevas ${days.size} ${days.size===1 ? 'día' : 'días'} de práctica y una racha de ${streak}.` : '';
+
+  const cards = [];
+  const sc = (h.schulte||[]).filter(r => r.perNum);
+  const b25 = store.get('schulte-best-25'), b50 = store.get('schulte-best-50');
+  cards.push({ key:'schulte', proc:'Atención selectiva', title:'Búsqueda visual y atención sostenida', game:'Tabla de Schulte',
+    vals: sc.map(r => r.perNum), better:'low', f:sec,
+    main: sc.length ? sec(last(sc).perNum) : '', mainLabel:'por número encontrado (última partida)',
+    lines:[`Mejor tabla 5×5: ${b25 ? b25.toFixed(1)+' s' : '—'}`, `Mejor tabla 5×10: ${b50 ? b50.toFixed(1)+' s' : '—'}`, `Errores promedio: ${(mean(sc.map(r => r.errors))||0).toFixed(1)}`],
+    ref:'en la tabla de 5×5, entre 25 y 40 s es habitual en adultos. Menos de 1 s por número indica una búsqueda visual ágil.', empty:'Juega una Tabla de Schulte.' });
+
+  const me = h.memo || [];
+  cards.push({ key:'memo', proc:'Memoria visual a corto plazo', title:'Recordar dónde estaba cada carta', game:'Memorama',
+    vals: me.map(r => r.eff*100), better:'high', f:pct,
+    main: me.length ? pct(last(me).eff*100) : '', mainLabel:'eficiencia (parejas ÷ intentos, última partida)',
+    lines: me.length ? [`Intentos: ${last(me).tries} para ${last(me).pairs} parejas`, `Tiempo: ${fmt(last(me).time)}`, `Récords: fácil ${store.get('memo-best-6')||'—'} · media ${store.get('memo-best-8')||'—'} · difícil ${store.get('memo-best-12')||'—'} intentos`] : [],
+    ref:'entre 50% y 70% es habitual. Si sube con la práctica, estás codificando mejor la posición de cada figura.', empty:'Termina un Memorama.' });
+
+  const an = h.anzan || [];
+  const run = []; let okc = 0; an.forEach((r,i) => { okc += r.ok ? 1 : 0; run.push(okc/(i+1)*100); });
+  const bestR = an.filter(r => r.ok).sort((a,b) => b.digits*b.count*1000/b.speed - a.digits*a.count*1000/a.speed)[0];
+  cards.push({ key:'anzan', proc:'Memoria de trabajo y cálculo', title:'Mantener y actualizar un total mental', game:'Flash Anzan',
+    vals: run, better:'high', f:pct,
+    main: an.length ? pct(last(run)) : '', mainLabel:`precisión acumulada (${okc} de ${an.length} rondas)`,
+    lines: an.length ? [`Tiempo medio para responder: ${sec(mean(an.map(r => r.rt)))}`, bestR ? `Mejor ronda acertada: ${bestR.count} números de ${bestR.digits} ${bestR.digits===1?'cifra':'cifras'} a ${(bestR.speed/1000).toString().replace('.',',')} s` : 'Aún sin rondas acertadas'] : [],
+    ref:'con 5 números de 1 cifra a 1,2 s, más de 80% de aciertos es un buen nivel. Sube la velocidad antes que la cantidad.', empty:'Juega una ronda de Flash Anzan.' });
+
+  const st = (h.stroop||[]).filter(r => r.rt);
+  const ls = last(st);
+  cards.push({ key:'stroop', proc:'Control inhibitorio', title:'Frenar la respuesta automática', game:'Colores (Stroop)',
+    vals: st.map(r => r.rt), better:'low', f:msf,
+    main: st.length ? (ls.interf != null ? (ls.interf > 0 ? '+' : '') + msf(ls.interf) : '—') : '', mainLabel:'efecto de interferencia: cuánto más tardas cuando la palabra y la tinta no coinciden',
+    lines: st.length ? [`Reacción media: ${msf(ls.rt)}`, `Coinciden: ${ls.rtC ? msf(ls.rtC) : '—'} · No coinciden: ${ls.rtI ? msf(ls.rtI) : '—'}`, `Precisión: ${ls.acc}%`] : [],
+    ref:'el efecto Stroop típico es de 50 a 150 ms. Si baja con la práctica, frenas mejor la lectura automática para responder a lo que importa.', empty:'Juega una ronda de Stroop.' });
+
+  const sq = h.seq || [];
+  const fw = sq.filter(r => !r.rev).map(r => r.span), bw = sq.filter(r => r.rev).map(r => r.span);
+  cards.push({ key:'seq', proc:'Memoria de trabajo espacial', title:'Retener un orden de posiciones', game:'Secuencias',
+    vals: sq.map(r => r.span), better:'high', f:v => v + ' casillas',
+    main: fw.length ? Math.max(...fw) : (bw.length ? Math.max(...bw) : ''), mainLabel: fw.length ? 'casillas, tu mejor secuencia en orden directo' : 'casillas, tu mejor secuencia en orden inverso',
+    lines:[`Mejor en orden inverso: ${bw.length ? Math.max(...bw) : '—'}`, sq.length ? `Última partida: ${last(sq).span} casillas` : '', `Partidas: ${sq.length}`].filter(Boolean),
+    ref:'la mayoría de los adultos retiene de 5 a 7 posiciones en orden directo, y alrededor de una menos en orden inverso.', empty:'Juega una partida de Secuencias.' });
+
+  const rt = h.rt || [];
+  cards.push({ key:'rt', proc:'Velocidad de procesamiento', title:'Tiempo de reacción simple', game:'Prueba de reacción (arriba)',
+    vals: rt.map(r => r.avg), better:'low', f:msf,
+    main: rt.length ? msf(last(rt).avg) : '', mainLabel:'promedio de 5 intentos (última prueba)',
+    lines: rt.length ? [`Mejor intento de siempre: ${msf(Math.min(...rt.map(r => r.best)))}`, `Pruebas: ${rt.length}`] : [],
+    ref:'entre 200 y 300 ms es típico en adultos; en pantalla táctil o con ratón suelen sumarse 30 a 80 ms. El cansancio, el mal sueño y la distracción lo alargan.', empty:'Haz la prueba de reacción de arriba.' });
+
+  RES = { cards, games:all.length, days:days.size, streak, tried, h };
+  $('#r-procs').innerHTML = cards.map(procCard).join('');
+  const curves = cards.map(c => ({ n:GAME_NAMES[c.key], c:change(c.vals, c.better) })).filter(x => x.c !== null);
+  $('#r-curve').textContent = curves.length
+    ? 'Tu curva hasta hoy: ' + curves.map(x => `${x.n} ${x.c > 0 ? '+' : ''}${x.c}%`).join(' · ') + '.'
+    : 'Juega cada prueba al menos dos veces para ver tu propia curva.';
+}
+let resetArmed = null;
+$('#r-reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if(!resetArmed){
+    b.textContent = '¿Seguro? Toca otra vez para borrar todo el historial'; b.classList.add('armed');
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Borrar mi historial'; b.classList.remove('armed'); }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  store.set('gm-hist', {}); renderResults();
+  b.textContent = 'Historial borrado'; b.classList.remove('armed');
+});
+
+/* Prueba de reacción simple */
+const R = { state:'idle', trials:[], timer:null, goAt:0, N:5 };
+const rtBox = $('#rt-box');
+function rtSet(state, text){ R.state = state; rtBox.className = state; rtBox.textContent = text; }
+function rtArm(){
+  rtSet('wait', 'Espera el verde…');
+  R.timer = setTimeout(() => { R.goAt = performance.now(); rtSet('go', '¡Toca ya!'); }, 1200 + Math.random()*2800);
+}
+function rtHit(){
+  const s = R.state;
+  if(s === 'idle' || s === 'done'){ R.trials = []; $('#rt-list').textContent = ''; rtArm(); return; }
+  if(s === 'wait'){ clearTimeout(R.timer); rtSet('early', 'Demasiado pronto. Toca para repetir este intento.'); return; }
+  if(s === 'early' || s === 'between'){ rtArm(); return; }
+  if(s === 'go'){
+    const t = performance.now() - R.goAt; R.trials.push(t);
+    $('#rt-list').textContent = R.trials.map((x,i) => `Intento ${i+1}: ${Math.round(x)} ms`).join(' · ');
+    if(R.trials.length >= R.N){
+      const avg = mean(R.trials), best = Math.min(...R.trials);
+      rtSet('done', `Promedio ${Math.round(avg)} ms · mejor ${Math.round(best)} ms. Toca para repetir.`);
+      H.add('rt', { avg, best });
+    } else rtSet('between', `${Math.round(t)} ms. Toca para el intento ${R.trials.length+1} de ${R.N}.`);
+  }
+}
+rtBox.addEventListener('pointerdown', e => { e.preventDefault(); rtHit(); });
+rtBox.addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if(!e.repeat) rtHit(); } });
+
+document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));
+
+/* ---------- Hábito ---------- */
+const PRESETS = {
+  mente:{ habit:'jugar 5 minutos en el Gimnasio Mental', cue:'servirme el café de la mañana', where:'en la mesa del comedor', mini:'una sola ronda de la Tabla de Schulte', reward:'ver cómo va mi curva de aprendizaje', identity:'entrena su atención todos los días' },
+  leer:{ habit:'leer 10 minutos', cue:'cenar', where:'en el sillón de la sala', mini:'leer una página', reward:'marcar el día y tomar un té', identity:'lee todos los días' },
+  caminar:{ habit:'caminar 20 minutos', cue:'llegar a casa del trabajo', where:'por las calles de mi colonia', mini:'ponerme los tenis y salir a la puerta', reward:'escuchar mi pódcast favorito mientras camino', identity:'se mueve todos los días' },
+  estudiar:{ habit:'estudiar 25 minutos sin el celular', cue:'terminar de comer', where:'en mi escritorio, con el celular en otro cuarto', mini:'abrir el cuaderno y leer mis notas de ayer', reward:'un descanso de 5 minutos y marcar mi calendario', identity:'aprende algo nuevo cada día' },
+  diario:{ habit:'escribir en mi diario', cue:'lavarme los dientes en la noche', where:'en la cama, con el cuaderno en el buró', mini:'escribir una línea sobre mi día', reward:'releer lo que escribí la semana pasada', identity:'reflexiona sobre su día' }
+};
+const HF = ['habit','cue','where','mini','reward','identity'];
+const hVals = () => Object.fromEntries(HF.map(k => [k, $('#h-'+k).value.trim()]));
+function hFill(v){ HF.forEach(k => { $('#h-'+k).value = v[k] || ''; }); store.set('gm-habit-draft', hVals()); }
+document.querySelectorAll('.chip[data-p]').forEach(c => c.addEventListener('click', () => { hFill(PRESETS[c.dataset.p]); $('#h-err').hidden = true; }));
+HF.forEach(k => $('#h-'+k).addEventListener('input', () => store.set('gm-habit-draft', hVals())));
+function planText(p){
+  return [
+    'MI PLAN DE HÁBITO',
+    `Intención: Después de ${p.cue}, haré ${p.habit}${p.where ? ' ' + p.where : ''}.`,
+    p.mini ? `Versión de 2 minutos (días difíciles): ${p.mini}` : '',
+    p.reward ? `Recompensa inmediata: ${p.reward}` : '',
+    p.identity ? `Identidad: Soy una persona que ${p.identity}.` : '',
+    'Regla: nunca fallar dos veces seguidas.'
+  ].filter(Boolean).join('\n');
+}
+function renderPlan(){
+  const p = store.get('gm-habit');
+  $('#h-plan').hidden = !p;
+  if(!p) return;
+  $('#h-intention').textContent = `Después de ${p.cue}, haré ${p.habit}${p.where ? ' ' + p.where : ''}.`;
+  const rows = [['Versión de 2 minutos', p.mini], ['Recompensa', p.reward], ['Identidad', p.identity ? 'Soy una persona que ' + p.identity + '.' : ''], ['Regla', 'Nunca fallar dos veces seguidas.']].filter(r => r[1]);
+  $('#h-dl').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
+  const done = store.get('gm-habit-days') || [];
+  $('#h-days').innerHTML = Array.from({length:28}, (_,i) => `<button type="button" class="day${done.includes(i) ? ' on' : ''}" data-d="${i}" aria-pressed="${done.includes(i)}" aria-label="Día ${i+1}">${i+1}</button>`).join('');
+  $('#h-count').textContent = `· ${done.length} de 28 días`;
+  $('#h-copytext').hidden = true;
+}
+$('#h-days').addEventListener('click', e => {
+  const b = e.target.closest('.day'); if(!b) return;
+  const i = +b.dataset.d; let done = store.get('gm-habit-days') || [];
+  done = done.includes(i) ? done.filter(x => x !== i) : [...done, i];
+  store.set('gm-habit-days', done); renderPlan();
+});
+$('#h-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = hVals(), err = $('#h-err');
+  if(!v.habit || !v.cue){
+    err.textContent = !v.habit ? 'Escribe qué hábito quieres crear.' : 'Escribe después de qué lo harás: es la señal que lo dispara.';
+    err.hidden = false; $(!v.habit ? '#h-habit' : '#h-cue').focus(); return;
+  }
+  err.hidden = true;
+  const prev = store.get('gm-habit');
+  if(!prev || prev.habit !== v.habit) store.set('gm-habit-days', []);
+  store.set('gm-habit', v); renderPlan();
+  $('#h-plan').scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+$('#h-copy').addEventListener('click', () => {
+  const p = store.get('gm-habit'); if(!p) return;
+  const txt = planText(p), btn = $('#h-copy');
+  const fallback = () => { const ta = $('#h-copytext'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); btn.textContent = 'Selecciona y copia el texto'; };
+  try {
+    navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Plan copiado'; setTimeout(() => btn.textContent = 'Copiar mi plan', 2000); }, fallback);
+  } catch(err){ fallback(); }
+});
+let clearArmed = null;
+$('#h-clear').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if(!clearArmed){
+    b.textContent = '¿Seguro? Toca otra vez'; b.classList.add('armed');
+    clearArmed = setTimeout(() => { clearArmed = null; b.textContent = 'Borrar plan'; b.classList.remove('armed'); }, 4000);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null;
+  b.textContent = 'Borrar plan'; b.classList.remove('armed');
+  store.set('gm-habit', null); store.set('gm-habit-days', []); renderPlan();
+});
+
+/* ---------- Registro y pasos ---------- */
+let USER = null;
+const SCREENS = { reg:'scr-reg', gym:'scr-gym', res:'resultados', hab:'habito', fin:'scr-final' };
+function goTo(s){
+  if(!USER && s !== 'reg') s = 'reg';
+  if(s !== 'gym'){
+    if(A.flashing) aStop();
+    if(T.running) tEnd(false);
+    if(Q.active) qStop();
+  }
+  Object.entries(SCREENS).forEach(([k,id]) => { document.getElementById(id).hidden = k !== s; });
+  document.querySelectorAll('.steps button').forEach(b => {
+    if(b.dataset.go === s) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  if(s === 'res') renderResults();
+  if(s === 'fin') renderFinal();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if(b && !b.disabled) goTo(b.dataset.go);
+});
+function setUser(name, group){
+  USER = { name, group };
+  UKEY = 'u:' + (name + '|' + group).toLowerCase().replace(/\s+/g, ' ') + ':';
+  try { localStorage.setItem('gm-last-user', JSON.stringify(USER)); } catch(e){}
+  const who = $('#who'); who.hidden = false; who.textContent = `${name} · Grupo ${group}`;
+  A.streak = 0; A.ok = 0; A.n = 0;
+  $('#a-streak').textContent = '0'; $('#a-score').textContent = '0/0';
+  sBest(); mStats(); tStats(); qBest();
+  renderResults();
+  hFill(store.get('gm-habit-draft') || store.get('gm-habit') || {});
+  renderPlan();
+  document.querySelectorAll('.steps button').forEach(b => b.disabled = false);
+}
+$('#reg-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#reg-name').value.trim().replace(/\s+/g, ' '), group = $('#reg-group').value.trim().replace(/\s+/g, ' ');
+  const err = $('#reg-err');
+  if(!name || !group){
+    err.textContent = !name ? 'Escribe tu nombre para continuar.' : 'Escribe tu grupo para continuar.';
+    err.hidden = false; $(!name ? '#reg-name' : '#reg-group').focus(); return;
+  }
+  err.hidden = true;
+  setUser(name, group);
+  goTo('gym');
+});
+$('#f-new').addEventListener('click', () => {
+  $('#reg-name').value = ''; $('#reg-group').value = '';
+  goTo('reg'); $('#reg-name').focus();
+});
+
+/* ---------- Pantalla final y PDF ---------- */
+let DL = null, DLstate = 'pending';
+try {
+  const p = window.claude && window.claude.use ? window.claude.use('downloads') : null;
+  if(p) p.then(x => { DL = x; DLstate = x ? 'ok' : 'none'; }, () => { DLstate = 'none'; });
+  else DLstate = 'none';
+} catch(e){ DLstate = 'none'; }
+
+const plain = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '');
+const pdfSafe = s => plain(s).replace(/[—–]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[▲▼]/g, '').replace(/[^\x00-\xFF]/g, '');
+function trendText(vals, better){
+  const c = change(vals, better);
+  if(c === null) return 'Se necesita jugar al menos 2 veces para medir la mejora.';
+  if(c >= 3) return `Mejoró ${c}% respecto a la primera partida.`;
+  if(c <= -3) return `${-c}% por debajo de la primera partida.`;
+  return 'Estable respecto a la primera partida.';
+}
+function renderFinal(){
+  renderResults();
+  const withData = RES.cards.filter(c => c.vals.length).length;
+  const plan = store.get('gm-habit');
+  $('#f-title').textContent = `¡Terminaste, ${USER.name.split(' ')[0]}!`;
+  const items = [
+    `Tus datos: ${USER.name}, grupo ${USER.group}.`,
+    `Resumen: ${RES.games} partidas en ${RES.days} ${RES.days===1?'día':'días'}.`,
+    `Resultados de ${withData} de 6 procesos psicológicos` + (withData < 6 ? ' (los que no jugaste aparecerán como «sin datos»).' : '.'),
+    plan ? `Tu plan de hábito: «${plan.habit}».` : 'Aún no creaste tu plan de hábito; puedes volver al paso 4.',
+    'Lista de seguimiento de 7 días y preguntas de revisión semanal.'
+  ];
+  $('#f-list').innerHTML = items.map(t => `<li>${esc(t)}</li>`).join('');
+  $('#f-msg').textContent = '';
+}
+function buildPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'letter' });
+  doc.setLineHeightFactor(1.25);
+  const PW = 215.9, PH = 279.4, M = 16, CW = PW - 2*M;
+  const INK = [23,33,61], MUTED = [90,101,131], ACC = [13,148,136], NAVY = [29,43,82];
+  let y = M;
+  const lh = size => size * 0.3528 * 1.25;
+  const need = h => { if(y + h > PH - M - 6){ doc.addPage(); y = M; } };
+  function text(t, size = 10, style = 'normal', color = INK, indent = 0){
+    doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(pdfSafe(t), CW - indent);
+    need(lines.length * lh(size));
+    doc.text(lines, M + indent, y + size*0.3528);
+    y += lines.length * lh(size) + 1;
+  }
+  function heading(t){
+    need(16); y += 4;
+    text(t, 13, 'bold', ACC);
+    doc.setDrawColor(...ACC); doc.setLineWidth(0.5); doc.line(M, y, M + CW, y); y += 4;
+  }
+  // Encabezado
+  doc.setFillColor(...NAVY); doc.rect(0, 0, PW, 30, 'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(20);
+  doc.text('Gimnasio Mental', M, 14);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  doc.text('Reporte de resultados y plan de hábito', M, 22);
+  y = 38;
+  const fecha = new Date().toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+  text(`Nombre: ${USER.name}`, 12, 'bold');
+  text(`Grupo: ${USER.group}     Fecha: ${fecha}`, 11);
+  y += 2;
+  text(`Partidas jugadas: ${RES.games}   ·   Días practicados: ${RES.days}   ·   Racha: ${RES.streak} ${RES.streak===1?'día':'días'}   ·   Pruebas realizadas: ${RES.tried} de 6`, 10, 'normal', MUTED);
+
+  heading('Resultados por proceso psicológico');
+  RES.cards.forEach(c => {
+    need(24);
+    text(`${c.proc}: ${c.title}`, 11, 'bold');
+    text(`Prueba: ${c.game}`, 9, 'normal', MUTED);
+    if(!c.vals.length){ text('Sin datos: no realizó esta prueba.', 10, 'italic', MUTED, 4); }
+    else {
+      text(`Resultado: ${c.main} - ${c.mainLabel}`, 10, 'normal', INK, 4);
+      c.lines.forEach(l => text('- ' + l, 10, 'normal', INK, 4));
+      text(trendText(c.vals, c.better) + ` (${c.vals.length} ${c.vals.length===1?'partida':'partidas'})`, 10, 'bold', ACC, 4);
+    }
+    text('Referencia: ' + c.ref, 9, 'normal', MUTED, 4);
+    y += 3;
+  });
+  text('Los valores de referencia son orientativos para adultos y no sustituyen una evaluación profesional.', 8.5, 'italic', MUTED);
+
+  heading('Procesos de aprendizaje');
+  [
+    'Curva de práctica: las primeras sesiones dan los saltos más grandes; después la mejora es pequeña pero constante.',
+    'Práctica distribuida: 10 minutos diarios consolidan más que una hora un solo día. Dormir bien ayuda a fijar lo practicado.',
+    'Retroalimentación y refuerzo: saber al instante si acertaste ayuda a repetir lo que funciona.',
+    'Automatización: lo que al principio exige esfuerzo consciente se vuelve fluido con la repetición.',
+    'Atención y codificación: solo se aprende lo que se atiende; practica sin distracciones.'
+  ].forEach(t => text('- ' + t, 10, 'normal', INK, 2));
+
+  heading('Mi plan de hábito');
+  const plan = store.get('gm-habit');
+  if(plan){
+    const intent = pdfSafe(`Después de ${plan.cue}, haré ${plan.habit}${plan.where ? ' ' + plan.where : ''}.`);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12);
+    const il = doc.splitTextToSize(intent, CW - 8);
+    const bh = il.length * lh(12) + 6;
+    need(bh + 2);
+    doc.setFillColor(213,243,238); doc.roundedRect(M, y, CW, bh, 2, 2, 'F');
+    doc.setTextColor(...INK); doc.text(il, M + 4, y + 3 + 12*0.3528);
+    y += bh + 3;
+    [['Versión de 2 minutos', plan.mini], ['Recompensa inmediata', plan.reward], ['Identidad', plan.identity ? 'Soy una persona que ' + plan.identity + '.' : ''], ['Regla', 'Nunca fallar dos veces seguidas.']]
+      .filter(r => r[1]).forEach(r => text(`${r[0]}: ${r[1]}`, 10.5));
+  } else {
+    text('No se creó un plan de hábito. Puedes escribirlo a mano:', 10.5, 'italic', MUTED);
+    ['Después de ______________________, haré ______________________.', 'Versión de 2 minutos: ___________________________________', 'Recompensa: _____________________________________________']
+      .forEach(t => { y += 3; text(t, 10.5); });
+  }
+
+  // Lista de seguimiento semanal
+  doc.addPage(); y = M;
+  heading('Lista de seguimiento: 1 semana');
+  text('Semana del ______ al ______ de ______________.   Marca cada casilla el día que lo cumplas.', 10, 'normal', MUTED);
+  y += 3;
+  const days = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const firstW = 74, dw = (CW - firstW) / 7, rowH = 13;
+  const rows = [
+    plan ? `Hice mi hábito: ${plan.habit}` : 'Hice mi hábito',
+    plan && plan.mini ? `Día difícil: hice la versión de 2 min (${plan.mini})` : 'Día difícil: hice la versión de 2 minutos',
+    'Me di mi recompensa al terminar',
+    '5 minutos de Gimnasio Mental',
+    'Dormí 7 horas o más',
+    'Practiqué sin el celular cerca'
+  ];
+  doc.setFillColor(...NAVY); doc.rect(M, y, CW, 9, 'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text('Actividad', M + 3, y + 6);
+  days.forEach((d,i) => doc.text(pdfSafe(d), M + firstW + dw*i + dw/2, y + 6, { align:'center' }));
+  y += 9;
+  doc.setDrawColor(200,207,224); doc.setLineWidth(0.3);
+  rows.forEach((r,ri) => {
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    const rl = doc.splitTextToSize(pdfSafe(r), firstW - 5);
+    const h = Math.max(rowH, rl.length * lh(9) + 5);
+    if(ri % 2){ doc.setFillColor(241,244,250); doc.rect(M, y, CW, h, 'F'); }
+    doc.setTextColor(...INK);
+    doc.text(rl, M + 3, y + (h - rl.length*lh(9))/2 + 9*0.3528);
+    days.forEach((_,i) => {
+      const cx = M + firstW + dw*i + dw/2;
+      doc.setDrawColor(...MUTED); doc.rect(cx - 2.75, y + h/2 - 2.75, 5.5, 5.5);
+    });
+    doc.setDrawColor(200,207,224); doc.line(M, y + h, M + CW, y + h);
+    y += h;
+  });
+  y += 4;
+  text('Regla de oro: nunca fallar dos veces seguidas. Si fallaste ayer, hoy haz al menos la versión de 2 minutos.', 10, 'bold', ACC);
+  y += 2;
+  text('Días cumplidos esta semana: ______ de 7', 11, 'bold');
+
+  heading('Revisión al final de la semana');
+  ['¿Qué funcionó?', '¿Qué me estorbó?', '¿Qué voy a ajustar la próxima semana?'].forEach(q => {
+    text(q, 10.5, 'bold');
+    for(let i=0;i<3;i++){ y += 7; need(2); doc.setDrawColor(200,207,224); doc.line(M, y, M + CW, y); }
+    y += 5;
+  });
+  y += 6; need(12);
+  doc.setDrawColor(...MUTED); doc.line(M, y + 8, M + 80, y + 8); doc.line(M + CW - 80, y + 8, M + CW, y + 8);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...MUTED);
+  doc.text('Firma del participante', M, y + 13); doc.text('Firma o sello del docente', M + CW - 80, y + 13);
+
+  const n = doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){
+    doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+    doc.text(pdfSafe(`Gimnasio Mental · ${USER.name} · Grupo ${USER.group}`), M, PH - 8);
+    doc.text(`Página ${i} de ${n}`, PW - M, PH - 8, { align:'right' });
+  }
+  return doc;
+}
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+$('#f-pdf').addEventListener('click', async () => {
+  const msg = $('#f-msg');
+  if(!window.jspdf){ msg.textContent = 'No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.'; return; }
+  if(DLstate === 'pending'){ msg.textContent = 'Preparando la descarga. Inténtalo de nuevo en unos segundos.'; return; }
+  let doc;
+  try { renderResults(); doc = buildPDF(); }
+  catch(err){ msg.textContent = 'No se pudo generar el PDF. Recarga la página e inténtalo de nuevo.'; return; }
+  const fname = `Gimnasio-Mental-${slug(USER.name) || 'participante'}-${slug(USER.group) || 'grupo'}.pdf`;
+  if(!DL){
+    // Página abierta fuera de claude.ai (por ejemplo, como index.html): descarga directa del navegador
+    try { doc.save(fname); msg.textContent = 'Listo. Revisa tu carpeta de descargas y abre el PDF para imprimirlo.'; }
+    catch(err){ msg.textContent = 'Este navegador no permitió la descarga. Prueba con otro navegador o en una computadora.'; }
+    return;
+  }
+  msg.textContent = 'Generando tu PDF…';
+  try {
+    await DL.save({ filename:fname, data:doc.output('blob') });
+    msg.textContent = 'Listo. Tu PDF se guardó; ábrelo para imprimirlo.';
+  } catch(err){
+    const c = err && err.code;
+    msg.textContent = c === 'declined' ? 'Cancelaste la descarga. Puedes intentarlo de nuevo.'
+      : c === 'rate_limited' ? 'Espera unos segundos e inténtalo de nuevo.'
+      : c === 'host_unavailable' ? 'Esta app no puede guardar archivos. Abre la página en un navegador o en una computadora.'
+      : 'No se pudo descargar el PDF en esta vista. Ábrela en claude.ai desde un navegador.';
+  }
+});
+
+/* ---------- Inicio ---------- */
+sNew(); sIdleText();
+mDeal();
+tKeysRender(true); tStats();
+qRender(); qBest();
+show('schulte');
+try {
+  const lu = JSON.parse(localStorage.getItem('gm-last-user'));
+  if(lu){ $('#reg-name').value = lu.name || ''; $('#reg-group').value = lu.group || ''; }
+} catch(e){}
+goTo('reg');
+})();
+</script>
+
+</body>
+</html>
