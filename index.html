@@ -173,6 +173,30 @@ details li{margin:5px 0}
 .legal{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--muted);max-width:78ch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.strip div{animation:none}}
 @media(max-width:520px){.bar-row{grid-template-columns:78px 1fr 30px}.pillbtn{padding:12px 16px}}
+
+/* ===== Curso de instrumentación: actividades destacadas ===== */
+.feat{margin:8px 0 56px}
+.feat .center p{margin-top:6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:22px}
+.fcard{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:24px;background:var(--surface);overflow:hidden}
+.fart{height:190px;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.fart svg{width:100%;height:100%;display:block}
+.fbody{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.fbody .pill{align-self:flex-start}
+.fbody h3{margin:0;font-size:1.25rem;line-height:1.25}
+.fbody p{margin:0;color:var(--muted);line-height:1.5;flex:1}
+.fbody .btn{align-self:flex-start;margin-top:6px}
+.fmeta{display:flex;flex-wrap:wrap;gap:8px;font-size:.82rem;color:var(--muted)}
+.fmeta span{border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+@keyframes shackle{0%,35%{transform:translateY(0)}55%,80%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes flip{0%,40%{transform:scaleY(1)}50%{transform:scaleY(.05)}60%,100%{transform:scaleY(1)}}
+.lk-shackle{animation:shackle 4s ease-in-out infinite;transform-box:fill-box}
+.lk-glow{animation:glow 2s ease-in-out infinite}
+.lk-d1{animation:blink 1.6s infinite}.lk-d2{animation:blink 1.6s .4s infinite}.lk-d3{animation:blink 1.6s .8s infinite}.lk-d4{animation:blink 1.6s 1.2s infinite}
+.jp-t{transform-box:fill-box;transform-origin:center;animation:flip 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.lk-shackle,.lk-glow,.lk-d1,.lk-d2,.lk-d3,.lk-d4,.jp-t{animation:none}}
 </style>
 </head>
 <body>
@@ -204,6 +228,29 @@ details li{margin:5px 0}
     <div id="resbody"></div>
   </div>
 
+
+  <section class="feat" aria-labelledby="feath">
+    <div class="center"><h2 id="feath">Curso de instrumentación 2027</h2>
+    <p class="lead">Dos actividades para abrir las sesiones con el claustro docente.</p></div>
+    <div class="fgrid">
+      <article class="fcard">
+        <div class="fart"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Candado de seguridad que se abre y una consola con cuatro dígitos parpadeantes"><rect width="400" height="190" fill="#0B120F"/><circle class="lk-glow" cx="130" cy="105" r="70" fill="#9BE62A" opacity=".25"/><path class="lk-shackle" d="M100 92 V68 a30 30 0 0 1 60 0 V92" fill="none" stroke="#B4FF39" stroke-width="11" stroke-linecap="round"/><rect x="86" y="90" width="88" height="70" rx="12" fill="#1C2A24" stroke="#9BE62A" stroke-width="3"/><circle cx="130" cy="118" r="9" fill="#9BE62A"/><rect x="126" y="122" width="8" height="20" rx="3" fill="#9BE62A"/><rect x="212" y="58" width="150" height="76" rx="12" fill="#131D19" stroke="#2E3834" stroke-width="2"/><g font-family="JetBrains Mono,Consolas,monospace" font-size="30" font-weight="800" fill="#B4FF39" text-anchor="middle"><text class="lk-d1" x="238" y="108">2</text><text class="lk-d2" x="272" y="108">0</text><text class="lk-d3" x="306" y="108">2</text><text class="lk-d4" x="340" y="108">7</text></g><text x="287" y="156" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" fill="#7C8582" letter-spacing="2">4 CANDADOS · 12 PISTAS</text></svg></div>
+        <div class="fbody"><span class="pill">Actividad de apertura · Escape room</span>
+          <h3>Horizonte 2027B: Laboratorio Secreto</h3>
+          <p>En equipo, el claustro abre 4 candados de seguridad analizando, clasificando y argumentando desde la psicología. Cada candado tiene 3 pistas progresivas y el laboratorio registra tiempo, pistas e intentos.</p>
+          <div class="fmeta"><span>Plenaria virtual</span><span>4 códigos</span><span>12 pistas</span></div>
+          <a class="btn" href="laboratorio-secreto.html" target="_blank" rel="noopener">Abrir el Laboratorio Secreto</a></div>
+      </article>
+      <article class="fcard">
+        <div class="fart"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tablero de juego de preguntas con cinco categorías y valores de 100 a 400 que se voltean"><rect width="400" height="190" fill="#061A2E"/><rect x="40" y="16" width="58" height="24" rx="5" fill="#0A2744"/><text x="69" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#CFE2F7">MCCEMS</text><rect x="104" y="16" width="58" height="24" rx="5" fill="#0A2744"/><text x="133" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#CFE2F7">META</text><rect x="168" y="16" width="58" height="24" rx="5" fill="#0A2744"/><text x="197" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#CFE2F7">PROPÓS.</text><rect x="232" y="16" width="58" height="24" rx="5" fill="#0A2744"/><text x="261" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#CFE2F7">CONTEN.</text><rect x="296" y="16" width="58" height="24" rx="5" fill="#0A2744"/><text x="325" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#CFE2F7">PAEC</text><g class="jp-t" style="animation-delay:0.00s"><rect x="40" y="46" width="58" height="28" rx="5" fill="#123A63"/><text x="69" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">100</text></g><g class="jp-t" style="animation-delay:0.27s"><rect x="40" y="80" width="58" height="28" rx="5" fill="#123A63"/><text x="69" y="99" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">200</text></g><g class="jp-t" style="animation-delay:0.54s"><rect x="40" y="114" width="58" height="28" rx="5" fill="#123A63"/><text x="69" y="133" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">300</text></g><g class="jp-t" style="animation-delay:0.81s"><rect x="40" y="148" width="58" height="28" rx="5" fill="#123A63"/><text x="69" y="167" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">400</text></g><g class="jp-t" style="animation-delay:1.08s"><rect x="104" y="46" width="58" height="28" rx="5" fill="#123A63"/><text x="133" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">100</text></g><g class="jp-t" style="animation-delay:1.35s"><rect x="104" y="80" width="58" height="28" rx="5" fill="#123A63"/><text x="133" y="99" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">200</text></g><g class="jp-t" style="animation-delay:1.62s"><rect x="104" y="114" width="58" height="28" rx="5" fill="#123A63"/><text x="133" y="133" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">300</text></g><g class="jp-t" style="animation-delay:1.89s"><rect x="104" y="148" width="58" height="28" rx="5" fill="#123A63"/><text x="133" y="167" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">400</text></g><g class="jp-t" style="animation-delay:2.16s"><rect x="168" y="46" width="58" height="28" rx="5" fill="#123A63"/><text x="197" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">100</text></g><g class="jp-t" style="animation-delay:2.43s"><rect x="168" y="80" width="58" height="28" rx="5" fill="#123A63"/><text x="197" y="99" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">200</text></g><g class="jp-t" style="animation-delay:2.70s"><rect x="168" y="114" width="58" height="28" rx="5" fill="#123A63"/><text x="197" y="133" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">300</text></g><g class="jp-t" style="animation-delay:2.97s"><rect x="168" y="148" width="58" height="28" rx="5" fill="#123A63"/><text x="197" y="167" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">400</text></g><g class="jp-t" style="animation-delay:3.24s"><rect x="232" y="46" width="58" height="28" rx="5" fill="#123A63"/><text x="261" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">100</text></g><g class="jp-t" style="animation-delay:3.51s"><rect x="232" y="80" width="58" height="28" rx="5" fill="#123A63"/><text x="261" y="99" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">200</text></g><g class="jp-t" style="animation-delay:3.78s"><rect x="232" y="114" width="58" height="28" rx="5" fill="#123A63"/><text x="261" y="133" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">300</text></g><g class="jp-t" style="animation-delay:4.05s"><rect x="232" y="148" width="58" height="28" rx="5" fill="#123A63"/><text x="261" y="167" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">400</text></g><g class="jp-t" style="animation-delay:4.32s"><rect x="296" y="46" width="58" height="28" rx="5" fill="#123A63"/><text x="325" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">100</text></g><g class="jp-t" style="animation-delay:4.59s"><rect x="296" y="80" width="58" height="28" rx="5" fill="#123A63"/><text x="325" y="99" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">200</text></g><g class="jp-t" style="animation-delay:4.86s"><rect x="296" y="114" width="58" height="28" rx="5" fill="#123A63"/><text x="325" y="133" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">300</text></g><g class="jp-t" style="animation-delay:5.13s"><rect x="296" y="148" width="58" height="28" rx="5" fill="#123A63"/><text x="325" y="167" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#F0CB6A">400</text></g></svg></div>
+        <div class="fbody"><span class="pill">Juego de repaso · Jeopardy</span>
+          <h3>Jeopardy MCCEMS, Modelo 2025</h3>
+          <p>Tablero de preguntas por categorías y puntos para repasar el Marco Curricular Común de la Educación Media Superior antes de la A1.</p>
+          <div class="fmeta"><span>Por equipos</span><span>Categorías y puntos</span></div>
+          <a class="btn" href="https://oredu5gk-prog.github.io/Jeopardy-MCCEMS-Modelo-2025/" target="_blank" rel="noopener">Jugar el Jeopardy</a></div>
+      </article>
+    </div>
+  </section>
   <div class="center"><h2>Módulos del programa</h2>
   <p class="lead">Los recursos se agregan conforme se terminan.</p></div>
   <div class="mods" id="mods"></div>
